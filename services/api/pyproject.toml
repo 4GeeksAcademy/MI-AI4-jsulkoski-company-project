@@ -1,0 +1,23 @@
+[project]
+name = "nexova-supplier-api"
+version = "0.1.0"
+description = "TinyDB-backed supplier directory API for Nexova"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.110,<1.0",
+  "uvicorn[standard]>=0.29,<1.0",
+  "tinydb>=4.8,<5.0",
+  "pydantic>=2.6,<3.0",
+  "email-validator>=2.0,<3.0",
+]
+
+[project.scripts]
+seed = "seed:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["database", "main", "models", "seed"]
+packages = ["routes"]
