@@ -26,3 +26,4 @@ Update this file when work starts or finishes, when a decision changes, and when
 - Destination PR base: integration/assignment-review in the 4GeeksAcademy repository; main stays unchanged.
 - Next: merge candidate utilities, architecture proposal, incident analysis, suppliers, and authentication; validate combined behavior before publishing.
 
+- Candidate utilities integrated; npm ci --offline, npm run typecheck, and npm run build passed.
