@@ -1,14 +1,63 @@
-# Nexova combined API
+# Nexova FastAPI backend
 
-Incident analysis and suppliers share one FastAPI application. Authentication
-will be integrated in the next stage. Original assignment instructions are
-preserved under `docs/integration/submissions/`.
+One API serves authentication, users/profiles, suppliers, and incident analysis.
+The original submission READMEs are archived in `docs/integration/submissions/`.
 
-From the repository root, install the API dependencies and run:
+## Setup
+
+Python 3.12+ and uv:
 
 ```sh
-python -m uvicorn services.api.main:app --reload
+cd services/api
+# Copy .env.example to .env and replace SECRET_KEY with a random secret.
+uv sync --locked
+uv run seed
+uv run uvicorn api.main:app --reload
+uv run pytest
 ```
 
-Routes retain `/api/incidents/*` and `/suppliers*`. Supplier startup seeding
-is idempotent; set `SUPPLIER_DB_PATH` to select an isolated database.
+From the repository root, an alternative is `python -m pip install -e ./services/api`
+and `python -m uvicorn services.api.main:app --reload`. The old `main:app` launch
+from services/api also re-exports the same app. `uv run api` starts it on port 8000.
+`pyproject.toml` and `uv.lock` are authoritative; the requirements file is a root-level
+compatibility installer for the original setup script.
+
+## Routes and authentication
+
+Register at `POST /users` (role defaults to user); obtain a JWT at `POST /auth/login`
+using OAuth2 form fields `username` (email) and `password`. Use Swagger `/docs` or the
+sign-in/create-account screens in both business UIs. All business and system
+routes require `Authorization: Bearer <token>`. `/docs`, `/redoc` and `/openapi.json`
+remain public for exploration and infrastructure probes; they contain no stored records.
+
+- `/auth/me`, `/profiles/me`: identity/profile access and profile update.
+- `/users`: authenticated list; detail/update is owner or admin. Only admins can
+  change roles or delete other users. Self-deletion remains supported, deletes the
+  profile, and invalidates that user's tokens because the user no longer exists.
+- `/suppliers`: register/list; `?country=Spain`, `?category=ats_software` and the
+  original `product_category` alias work. Detail/delete at `/{id}`; rate/status
+  updates at `/{id}/rate` and `/{id}/status`. Existing validation rules are retained.
+- `POST /api/incidents/analyze`: upload a UTF-8 CSV, maximum 5 MiB.
+- `GET /api/incidents/results/export`: download the caller's latest result as CSV.
+- `/health`, `/`, `/system/status`, `/system/identity`, `/api/health`: authenticated
+  health/identity routes. `/api/health` reports whether the caller has a cached analysis.
+
+## Persistence and configuration
+
+Auth users/profiles use TinyDB at `DATABASE_PATH` (default `data/auth.json`). Suppliers
+use a separate TinyDB file at `SUPPLIER_DB_PATH` (default the student's existing
+`services/api/suppliers.json`). Relative paths resolve from services/api. Startup
+and the `seed` command insert only missing briefing supplier names. Tests isolate
+both databases in temporary directories and do not change the committed seed data.
+
+Incident metrics are held separately per user in memory, capped at 256 users.
+A restart or cache eviction clears results; use one API worker for this scaffold.
+No uploaded CSV or customer email is persisted by this cache. Durable multi-worker
+result storage is follow-up work. Auth and supplier TinyDB also assume a single
+process for this scaffold.
+
+Configure `SECRET_KEY` (at least 32 random characters), `ACCESS_TOKEN_EXPIRE_MINUTES`,
+`ALGORITHM`, and `CORS_ORIGINS`. API/root .env files are supported; process environment
+wins. `CORS_ORIGINS` is a comma-separated allowlist. Do not use one database file for
+both auth and supplier data. See `docs/integration/reconciliation.md` for validation
+results, retained contracts and known limitations.

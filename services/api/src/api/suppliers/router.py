@@ -3,14 +3,13 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from tinydb import Query as TinyQuery
 
-from services.api.database import get_by_id, get_database, supplier_table
-from services.api.models import (
+from api.suppliers.database import get_by_id, get_database, supplier_table
+from api.suppliers.models import (
     Country,
     Supplier,
     SupplierCategory,
     SupplierCreate,
     SupplierRateUpdate,
-    SupplierStatus,
     SupplierStatusUpdate,
     utc_now,
 )

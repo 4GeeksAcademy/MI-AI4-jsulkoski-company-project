@@ -2,9 +2,9 @@
 
 ## 📋 Submission Information
 
-**Project Name:** Nexova Incident Analysis System  
-**Repository:** https://github.com/4GeeksAcademy/MI-AI4-jsulkoski-company-project  
-**Branch:** `feature/nexova-incident-analysis`  
+**Project Name:** Nexova Incident Analysis System
+**Repository:** https://github.com/4GeeksAcademy/MI-AI4-jsulkoski-company-project
+**Branch:** `feature/nexova-incident-analysis`
 **Base Branch:** `main`
 
 ## 🔗 GitHub Pull Request
@@ -135,7 +135,7 @@ cd /workspaces/MI-AI4-jsulkoski-company-project
 # Terminal 1: Backend
 python3 -m uvicorn services.api.main:app --reload --host 0.0.0.0 --port 8000
 
-# Terminal 2: Frontend  
+# Terminal 2: Frontend
 cd uis/backoffice
 npm install
 npm run dev
@@ -190,6 +190,6 @@ This PR is complete and ready to merge:
 
 ---
 
-**Last Updated:** December 1, 2024  
-**Status:** ✅ Ready for Submission  
+**Last Updated:** December 1, 2024
+**Status:** ✅ Ready for Submission
 **Branch:** feature/nexova-incident-analysis

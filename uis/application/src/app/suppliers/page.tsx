@@ -3,6 +3,8 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { categories, Supplier, SupplierCategory, SupplierCountry, SupplierStatus } from "@/types/supplier";
 
+import { useSession } from "@/components/AuthGate";
+
 const API_URL = "/api";
 const categoryLabels: Record<SupplierCategory, string> = {
   job_boards: "Job boards",
@@ -25,6 +27,7 @@ function friendlyError(error: unknown): string {
 }
 
 export default function SupplierDirectoryPage() {
+  const { request } = useSession();
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [country, setCountry] = useState("");
   const [category, setCategory] = useState("");
@@ -43,7 +46,7 @@ export default function SupplierDirectoryPage() {
       const params = new URLSearchParams();
       if (country) params.set("country", country);
       if (category) params.set("category", category);
-      const response = await fetch(`${API_URL}/suppliers?${params}`, { cache: "no-store" });
+      const response = await request(`${API_URL}/suppliers?${params}`, { cache: "no-store" });
       if (!response.ok) throw new Error(`Could not load suppliers (HTTP ${response.status}).`);
       setSuppliers(await response.json() as Supplier[]);
     } catch (reason) {
@@ -51,7 +54,7 @@ export default function SupplierDirectoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [country, category]);
+  }, [country, category, request]);
 
   useEffect(() => { void loadSuppliers(); }, [loadSuppliers]);
 
@@ -91,7 +94,7 @@ export default function SupplierDirectoryPage() {
       notes: String(form.get("notes") || "") || null,
     };
     try {
-      const response = await fetch(`${API_URL}/suppliers`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const response = await request(`${API_URL}/suppliers`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const body = await response.json().catch(() => null);
       if (!response.ok) {
         const detail = body && typeof body === "object" && "detail" in body ? JSON.stringify(body.detail) : `HTTP ${response.status}`;
@@ -112,7 +115,7 @@ export default function SupplierDirectoryPage() {
     setError("");
     setFeedback("");
     try {
-      const response = await fetch(`${API_URL}/suppliers/${supplier.id}/rate`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ monthly_rate: updatedRate }) });
+      const response = await request(`${API_URL}/suppliers/${supplier.id}/rate`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ monthly_rate: updatedRate }) });
       const body = await response.json().catch(() => null);
       if (!response.ok) throw new Error(body?.detail ? JSON.stringify(body.detail) : `Rate update failed (HTTP ${response.status}).`);
       const updated = body as Supplier;
@@ -129,7 +132,7 @@ export default function SupplierDirectoryPage() {
     setError("");
     setFeedback("");
     try {
-      const response = await fetch(`${API_URL}/suppliers/${supplier.id}/status`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: nextStatus }) });
+      const response = await request(`${API_URL}/suppliers/${supplier.id}/status`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: nextStatus }) });
       const body = await response.json().catch(() => null);
       if (!response.ok) throw new Error(body?.detail ? JSON.stringify(body.detail) : `Status update failed (HTTP ${response.status}).`);
       const updated = body as Supplier;

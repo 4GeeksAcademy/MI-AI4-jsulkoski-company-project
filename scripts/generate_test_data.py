@@ -43,17 +43,17 @@ SATISFACTION_DISTRIBUTION = {
 
 def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
     """Generate test CSV with controlled distribution and 4 invalid records."""
-    
+
     full_path = f"{output_dir}/{filename}" if output_dir else filename
-    
+
     rows = []
     ticket_num = 1
-    
+
     # Generate 96 valid records with correct distribution
     created_categories = {cat: 0 for cat in VALID_CATEGORIES}
     created_statuses = {status: 0 for status in VALID_STATUSES}
     created_satisfactions = {score: 0 for score in range(1, 6)}
-    
+
     # First, create the right distribution of valid records
     for cat in VALID_CATEGORIES:
         target = CATEGORY_DISTRIBUTION[cat]
@@ -63,11 +63,11 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
                 VALID_STATUSES,
                 weights=[STATUS_DISTRIBUTION[s] / 96 for s in VALID_STATUSES]
             )[0]
-            
+
             satisfaction = None
             if status == 'CLOSED':
                 # Assign satisfaction score with correct distribution
-                available_scores = [s for s in range(1, 6) 
+                available_scores = [s for s in range(1, 6)
                                    if created_satisfactions[s] < SATISFACTION_DISTRIBUTION[s]]
                 if available_scores:
                     satisfaction = random.choice(available_scores)
@@ -75,7 +75,7 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
                 else:
                     # Fallback if distribution is off
                     satisfaction = random.randint(1, 5)
-            
+
             row = {
                 'ticket_id': f'NXV-{ticket_num:06d}',
                 'date': (datetime.now() - timedelta(days=random.randint(0, 30))).strftime('%Y-%m-%d'),
@@ -89,7 +89,7 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
             }
             rows.append(row)
             ticket_num += 1
-    
+
     # Add 4 invalid records with specific error types
     # 1. Missing client_company
     rows.append({
@@ -104,7 +104,7 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
         'satisfaction_score': ''
     })
     ticket_num += 1
-    
+
     # 2. Invalid/missing category
     rows.append({
         'ticket_id': f'NXV-{ticket_num:06d}',
@@ -118,7 +118,7 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
         'satisfaction_score': ''
     })
     ticket_num += 1
-    
+
     # 3. Invalid/missing email
     rows.append({
         'ticket_id': f'NXV-{ticket_num:06d}',
@@ -132,7 +132,7 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
         'satisfaction_score': ''
     })
     ticket_num += 1
-    
+
     # 4. Closed ticket without satisfaction score
     rows.append({
         'ticket_id': f'NXV-{ticket_num:06d}',
@@ -145,10 +145,10 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
         'customer_email': 'test3@example.com',
         'satisfaction_score': ''  # Missing but status is CLOSED
     })
-    
+
     # Shuffle to randomize order
     random.shuffle(rows)
-    
+
     # Write CSV
     with open(full_path, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=[
@@ -157,7 +157,7 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
         ])
         writer.writeheader()
         writer.writerows(rows)
-    
+
     print(f"✓ Generated {full_path} with 100 rows (96 valid, 4 invalid)")
     return full_path
 

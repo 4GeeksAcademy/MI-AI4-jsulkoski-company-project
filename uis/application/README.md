@@ -1,3 +1,11 @@
+# Integration startup (2026-12-04)
+
+Run the combined API using services/api/README.md, then npm run dev here at http://localhost:3002. Sign in or create an account. Browser requests use /api; Next rewrites them to SUPPLIER_API_INTERNAL_URL (default http://127.0.0.1:8000). NEXT_PUBLIC_API_URL is not used by this app. Tokens stay in memory; reload signs out. Keep this UI separate from the incident UI (3001) and existing talent tracker (3000).
+
+The original assignment instructions below describe its pre-integration setup.
+
+---
+
 # Nexova Supplier Directory UI
 
 Next.js supplier-management interface backed by `services/api`.

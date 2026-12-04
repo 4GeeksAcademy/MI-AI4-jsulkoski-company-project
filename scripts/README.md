@@ -31,4 +31,3 @@ python analyze.py incidents-nexova.csv
 See detailed documentation in the script file and the BRIEFING.
 
 > _Spanish version: [README.es.md](./README.es.md)._
-

@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import FileUpload from './FileUpload'
 import AnalysisResults from './AnalysisResults'
 import './IncidentAnalyzer.css'
+import AuthGate, { useSession } from './AuthGate'
 
 export interface AnalysisMetrics {
   total_records: number
@@ -15,9 +16,10 @@ export interface AnalysisMetrics {
   satisfaction_distribution: Record<number, number>
 }
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API_URL = import.meta.env.VITE_API_URL || ''
 
-export default function IncidentAnalyzer() {
+function IncidentAnalyzerContent() {
+  const { request } = useSession()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [metrics, setMetrics] = useState<AnalysisMetrics | null>(null)
@@ -31,7 +33,7 @@ export default function IncidentAnalyzer() {
       const formData = new FormData()
       formData.append('file', file)
 
-      const response = await fetch(`${API_URL}/api/incidents/analyze`, {
+      const response = await request(`${API_URL}/api/incidents/analyze`, {
         method: 'POST',
         body: formData
       })
@@ -52,7 +54,7 @@ export default function IncidentAnalyzer() {
 
   const handleExport = async () => {
     try {
-      const response = await fetch(`${API_URL}/api/incidents/results/export`)
+      const response = await request(`${API_URL}/api/incidents/results/export`)
 
       if (!response.ok) {
         const errorData = await response.json()
@@ -106,4 +108,8 @@ export default function IncidentAnalyzer() {
       </main>
     </div>
   )
+}
+
+export default function IncidentAnalyzer() {
+  return <AuthGate apiBase={API_URL}><IncidentAnalyzerContent /></AuthGate>
 }

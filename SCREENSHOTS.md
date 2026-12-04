@@ -277,7 +277,7 @@ Shows the analysis script processing the 100-row test CSV file and displaying al
 ### 2. Web Interface with Analysis Results
 ![Web Interface](screenshots/02-web-interface-analysis.png)
 
-Shows the React frontend displaying the analysis results with metrics cards, category/status breakdowns, 
+Shows the React frontend displaying the analysis results with metrics cards, category/status breakdowns,
 and satisfaction analysis.
 
 ## Metrics Verified

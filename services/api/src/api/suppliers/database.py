@@ -4,8 +4,12 @@ from typing import Any
 
 from tinydb import Query, TinyDB
 
+from api.config import API_DIRECTORY
 
-DATABASE_PATH = Path(os.getenv("SUPPLIER_DB_PATH", Path(__file__).resolve().parent / "suppliers.json"))
+DATABASE_PATH = Path(os.getenv("SUPPLIER_DB_PATH", API_DIRECTORY / "suppliers.json"))
+
+if not DATABASE_PATH.is_absolute():
+    DATABASE_PATH = API_DIRECTORY / DATABASE_PATH
 
 
 def get_database() -> TinyDB:
@@ -14,7 +18,7 @@ def get_database() -> TinyDB:
 
 
 def supplier_table(database: TinyDB | None = None):
-    return (database or get_database()).table("suppliers")
+    return (database if database is not None else get_database()).table("suppliers")
 
 
 def get_by_id(supplier_id: int, database: TinyDB | None = None) -> dict[str, Any] | None:

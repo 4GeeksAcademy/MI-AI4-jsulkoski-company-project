@@ -30,3 +30,13 @@ Update this file when work starts or finishes, when a decision changes, and when
 - Architecture proposal integrated as documentation; database and path suggestions remain proposals. Markdown whitespace normalized.
 - Incident assignment preserved unchanged before consolidation. CLI passed on supplied 100-row CSV (UTF-8 output required on Windows). Existing trailing whitespace in submission files recorded; frontend install blocked by missing offline npm cache entries.
 - Supplier merge resolves competing main.py into one app with both routers; original API READMEs archived. Package imports made explicit. Runtime validation pending dependencies.
+
+## Consolidated assignment state
+
+- All selected branches are preserved through ordinary merges on integration/assignment-reconciliation.
+- One src/api backend now serves auth, suppliers and incidents with existing URLs; both business UIs have JWT sign-in.
+- Candidate build/typecheck and incident CLI passed. Six cached-runtime direct checks, backend lint, frontend syntax and Compose config passed.
+- Full HTTP and locked-environment verification remains blocked by session networking/socket restrictions; frontend package caches are incomplete and Docker engine is inaccessible.
+- Original CSV/documented metrics differ and incident evidence PNGs are 1x1 placeholders; preserved and disclosed in docs/integration/reconciliation.md.
+- PR must target integration/assignment-review in the original 4GeeksAcademy repo. Publishing remains pending network access.
+- See scripts/validate-integration.ps1 and scripts/publish-integration.ps1 for remaining local validation and draft publication.

@@ -1,3 +1,11 @@
+# Integration startup (2026-12-04)
+
+Run the combined API using services/api/README.md. Start this UI with npm run dev at http://localhost:3001. Sign in or create an account before uploading. Vite proxies /api, /auth, /users and /profiles to API_INTERNAL_URL (default http://127.0.0.1:8000); leave VITE_API_URL unset for same-origin requests. Tokens stay in memory; reload signs out. Docker uses the backend service URL through this proxy.
+
+The original assignment instructions below describe its pre-integration setup.
+
+---
+
 # Nexova Incident Analysis - Frontend
 
 React + TypeScript web interface for analyzing support ticket CSV files.

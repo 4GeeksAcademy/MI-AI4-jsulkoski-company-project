@@ -12,8 +12,8 @@ All three phases share the same validation logic from `shared/incident_analysis.
 
 ## 📋 CSV File Structure
 
-**Filename:** `incidents-nexova.csv`  
-**Format:** UTF-8, comma-separated  
+**Filename:** `incidents-nexova.csv`
+**Format:** UTF-8, comma-separated
 **Rows:** 1,000 (test file)
 
 Required fields:
@@ -405,5 +405,5 @@ Before submitting:
 
 ---
 
-**Version:** 1.0.0  
+**Version:** 1.0.0
 **Last Updated:** December 2024

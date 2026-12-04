@@ -20,3 +20,14 @@
 ## Validation
 
 For changes to the Talent Pipeline Tracker, run `npm run lint` and `npm run build` from `uis/talent-pipeline-tracker/` where feasible. For documentation-only changes, verify links/paths, check `git diff --check`, and inspect the staged/unstaged diff. Report any checks that cannot be run and why.
+
+## Assignment integration (2026-12-04)
+
+The original tracker remains unchanged and still uses the course mock API. Additional
+student assignments are preserved: root TypeScript candidate utilities, the incident
+React UI (uis/backoffice, port 3001), and supplier Next UI (uis/application, port 3002).
+These two UIs authenticate against one installed services/api/src/api application;
+run uv sync --locked and uv run uvicorn api.main:app from services/api. Auth and
+supplier TinyDB files remain separate. Existing API URLs are retained. Both UIs
+keep bearer tokens in memory. Exact locked-package and HTTP/Docker runtime checks
+are still pending; consult docs/integration/reconciliation.md before claiming completion.

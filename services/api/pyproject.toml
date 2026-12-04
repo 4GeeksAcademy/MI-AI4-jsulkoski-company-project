@@ -1,23 +1,38 @@
 [project]
-name = "nexova-supplier-api"
+name = "api"
 version = "0.1.0"
-description = "TinyDB-backed supplier directory API for Nexova"
-requires-python = ">=3.11"
+description = "Nexova API: authentication, suppliers, and incident analysis"
+readme = "README.md"
+authors = [
+    { name = "jsulkoski", email = "jsulkoski@gmail.com" }
+]
+requires-python = ">=3.12"
 dependencies = [
-  "fastapi>=0.110,<1.0",
-  "uvicorn[standard]>=0.29,<1.0",
-  "tinydb>=4.8,<5.0",
-  "pydantic>=2.6,<3.0",
-  "email-validator>=2.0,<3.0",
+    "bcrypt>=5.1.0",
+    "email-validator>=2.4.0",
+    "fastapi>=0.165.1",
+    "libpass[bcrypt]>=1.9.6",
+    "pydantic-settings>=2.16.4",
+    "python-jose[cryptography]>=3.5.0",
+    "python-multipart>=0.0.34",
+    "tinydb>=4.9.0",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [project.scripts]
-seed = "seed:main"
+api = "api:main"
+seed = "api.suppliers.seed:main"
 
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
 
-[tool.setuptools]
-py-modules = ["database", "main", "models", "seed"]
-packages = ["routes"]
+[tool.ruff.lint]
+ignore = ["B008"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
