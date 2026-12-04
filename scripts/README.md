@@ -31,3 +31,20 @@ python analyze.py incidents-nexova.csv
 See detailed documentation in the script file and the BRIEFING.
 
 > _Spanish version: [README.es.md](./README.es.md)._
+
+## Local interactive testing
+
+From the repository root in a normal PowerShell terminal with network access:
+
+```powershell
+.\scripts\start-local.ps1
+```
+
+Installs dependencies, builds the candidate demo, starts the API and all five UIs,
+then opens pages after successful HTTP checks. Use `-SkipInstall` only after a
+successful installation. Test auth/supplier files are separate from the submitted
+data. Logs and process IDs are in `../local-servers/`. The tracker still uses the
+course API. Public website: 3003; candidate demo: 3004; tracker: 3000; incidents:
+3001; suppliers: 3002; backend/docs: 8000. The script requires a terminal that can
+access npm/PyPI and local sockets. Parser-checked here; complete startup could not
+be verified in this restricted session.

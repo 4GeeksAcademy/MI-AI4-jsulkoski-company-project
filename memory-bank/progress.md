@@ -40,3 +40,9 @@ Update this file when work starts or finishes, when a decision changes, and when
 - Original CSV/documented metrics differ and incident evidence PNGs are 1x1 placeholders; preserved and disclosed in docs/integration/reconciliation.md.
 - PR must target integration/assignment-review in the original 4GeeksAcademy repo. Publishing remains pending network access.
 - See scripts/validate-integration.ps1 and scripts/publish-integration.ps1 for remaining local validation and draft publication.
+
+## Interactive startup attempt
+
+- Website and candidate static preview servers reported listening on 127.0.0.1:3003 and :3004; their URLs were sent to the default browser. HTTP/page rendering cannot be verified from this session (socket access denied and browser control unavailable).
+- Dynamic frontend/API installs remain blocked by npm/PyPI DNS errors and missing cache packages. The cached-runtime API attempt was stopped after failing to become ready.
+- scripts/start-local.ps1 installs, launches and opens all apps from a normal local terminal. PowerShell parsing and git diff --check passed; end-to-end execution remains unverified.
