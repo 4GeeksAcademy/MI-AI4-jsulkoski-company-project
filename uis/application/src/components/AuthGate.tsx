@@ -1,9 +1,31 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState, useSyncExternalStore } from "react";
 import type { FormEvent, ReactNode } from "react";
 
-const SessionContext = createContext<{ request: typeof fetch } | null>(null);
+const SESSION_KEY = "nexova.backoffice.access_token";
+const SessionContext = createContext<{ request: typeof fetch; logout: () => void } | null>(null);
+
+function subscribeToSession(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener("nexova-session-change", onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener("nexova-session-change", onStoreChange);
+  };
+}
+
+function getStoredToken() {
+  return window.localStorage.getItem(SESSION_KEY) ?? "";
+}
+
+function getServerToken() {
+  return "";
+}
+
+function notifySessionChanged() {
+  window.dispatchEvent(new Event("nexova-session-change"));
+}
 
 export function useSession() {
   const session = useContext(SessionContext);
@@ -12,20 +34,25 @@ export function useSession() {
 }
 
 export default function AuthGate({ children, apiBase = "/api" }: { children: ReactNode; apiBase?: string }) {
-  const [token, setToken] = useState("");
+  const token = useSyncExternalStore(subscribeToSession, getStoredToken, getServerToken);
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const clearSession = useCallback(() => {
+    window.localStorage.removeItem(SESSION_KEY);
+    notifySessionChanged();
+  }, []);
+
   const request: typeof fetch = useCallback(async (input, init) => {
     const headers = new Headers(init?.headers);
     headers.set("Authorization", `Bearer ${token}`);
     const response = await fetch(input, { ...init, headers });
     if (response.status === 401) {
-      setToken("");
+      clearSession();
       setError("Your session expired. Sign in again.");
     }
     return response;
-  }, [token]);
+  }, [clearSession, token]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,7 +73,9 @@ export default function AuthGate({ children, apiBase = "/api" }: { children: Rea
         method: "POST", body: new URLSearchParams({ username: email, password }),
       });
       if (!response.ok) throw new Error("Sign-in failed. Check your email and password.");
-      setToken((await response.json()).access_token);
+      const accessToken = (await response.json()).access_token as string;
+      window.localStorage.setItem(SESSION_KEY, accessToken);
+      notifySessionChanged();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to sign in.");
     } finally {
@@ -54,8 +83,8 @@ export default function AuthGate({ children, apiBase = "/api" }: { children: Rea
     }
   }
 
-  if (token) return <SessionContext.Provider value={{ request }}>
-    <div style={{ padding: 12, textAlign: "right" }}><button onClick={() => { setToken(""); setError(""); }}>Sign out</button></div>
+  if (token) return <SessionContext.Provider value={{ request, logout: () => { clearSession(); setError(""); } }}>
+    <div style={{ padding: 12, textAlign: "right" }}><button onClick={() => { clearSession(); setError(""); }}>Sign out</button></div>
     {children}
   </SessionContext.Provider>;
 

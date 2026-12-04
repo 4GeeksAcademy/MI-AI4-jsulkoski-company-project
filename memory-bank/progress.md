@@ -53,3 +53,11 @@ Update this file when work starts or finishes, when a decision changes, and when
 - Planned destination: Zioraan/nexova-integration (private), with the current integrated history published as main.
 - Added the incident frontend package-lock.json generated during local testing; its root dependency ranges match package.json (142 packages, lockfile v3), and registry URLs contain no embedded credentials.
 - Remote creation/push is pending: this session cannot reach GitHub and browser control is unavailable. Existing origin/upstream mappings are retained.
+
+## Cross-app navigation update - 2026-12-04
+
+- The supplier/incident back office now uses client-side links between its authenticated routes so navigation does not reload and discard its in-memory session.
+- The Talent Pipeline Tracker now has a persistent, responsive Nexova workspace bar with links to its own dashboard and the back-office supplier and incident routes. Back-office links open in a new tab; local/Codespaces hostnames are resolved at click time.
+- Tracker lint and production build pass after this navigation update.
+- Back-office auth now restores its JWT from origin-scoped local storage and synchronizes logout across tabs, so repeat visits to the supplier/incident app do not prompt for sign-in again. This does not establish cross-origin SSO with the tracker; the first transition may still require a back-office sign-in.
+- Back-office production build and diagnostics pass after the session persistence update.

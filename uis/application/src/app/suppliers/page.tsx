@@ -144,17 +144,8 @@ export default function SupplierDirectoryPage() {
   }
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">N<span style={{ color: "#75c6a6" }}>.</span> <small>People & Operations</small></div>
-        <div className="nav-label">Workspace</div>
-        <div className="nav-link"><span>▦</span><span>Overview</span></div>
-        <div className="nav-link"><span>♙</span><span>Talent pipeline</span></div>
-        <div className="nav-link active"><span>◇</span><span>Supplier directory</span></div>
-      </aside>
-
-      <main className="workspace">
-        <div className="topline"><div className="eyebrow">Nexova / Procurement</div><div className="user-chip">Patricia Solís · HR Manager</div></div>
+    <>
+        <div className="eyebrow page-kicker">Workspace / Procurement</div>
         <header className="heading">
           <div><h1>Supplier directory</h1><p>One reliable view of Nexova&apos;s external partners and monthly spend.</p></div>
           <button className="button" onClick={() => { setError(""); setModalOpen(true); }}>＋ Register supplier</button>
@@ -194,8 +185,6 @@ export default function SupplierDirectoryPage() {
           </div>
           <div className="notice">Showing {visibleSuppliers.length} of {suppliers.length} suppliers</div>
         </section>
-      </main>
-
       {modalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}>
         <section className="modal" role="dialog" aria-modal="true" aria-labelledby="register-title">
           <div className="modal-head"><div><h2 id="register-title">Register a supplier</h2><p className="eyebrow">Add a partner to the official directory.</p></div><button className="icon-button" aria-label="Close" onClick={() => setModalOpen(false)}>✕</button></div>
@@ -214,6 +203,6 @@ export default function SupplierDirectoryPage() {
           </form>
         </section>
       </div>}
-    </div>
+    </>
   );
 }
