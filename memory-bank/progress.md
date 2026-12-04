@@ -46,3 +46,10 @@ Update this file when work starts or finishes, when a decision changes, and when
 - Website and candidate static preview servers reported listening on 127.0.0.1:3003 and :3004; their URLs were sent to the default browser. HTTP/page rendering cannot be verified from this session (socket access denied and browser control unavailable).
 - Dynamic frontend/API installs remain blocked by npm/PyPI DNS errors and missing cache packages. The cached-runtime API attempt was stopped after failing to become ready.
 - scripts/start-local.ps1 installs, launches and opens all apps from a normal local terminal. PowerShell parsing and git diff --check passed; end-to-end execution remains unverified.
+
+## New repository publication
+
+- User approved the integration and requested a new GitHub repository instead of the original-repository PR workflow.
+- Planned destination: Zioraan/nexova-integration (private), with the current integrated history published as main.
+- Added the incident frontend package-lock.json generated during local testing; its root dependency ranges match package.json (142 packages, lockfile v3), and registry URLs contain no embedded credentials.
+- Remote creation/push is pending: this session cannot reach GitHub and browser control is unavailable. Existing origin/upstream mappings are retained.
