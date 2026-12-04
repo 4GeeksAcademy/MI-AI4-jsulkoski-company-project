@@ -28,3 +28,4 @@ Update this file when work starts or finishes, when a decision changes, and when
 
 - Candidate utilities integrated; npm ci --offline, npm run typecheck, and npm run build passed.
 - Architecture proposal integrated as documentation; database and path suggestions remain proposals. Markdown whitespace normalized.
+- Incident assignment preserved unchanged before consolidation. CLI passed on supplied 100-row CSV (UTF-8 output required on Windows). Existing trailing whitespace in submission files recorded; frontend install blocked by missing offline npm cache entries.
