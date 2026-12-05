@@ -31,6 +31,23 @@ This repository is the **starter template** for transversal projects. You will w
 5. **Start implementing** in the right folder — do not dump everything in the root.
 6. **Document** what you add: each new app, service, agent, or pipeline gets a subfolder + README.
 
+### Start all Nexova apps in Codespaces
+
+This integrated project has a single launcher for its API and browser apps. After
+the Codespace is created or rebuilt and dependency installation has completed,
+run this once from the repository root:
+
+```bash
+./start-local.sh
+```
+
+It starts the Talent Pipeline, legacy incident redirect, back office, public
+website, and combined API, then prints their forwarded URLs. Stop them with
+`./stop-local.sh`; logs and process IDs are kept in the ignored `.local-servers/`
+directory. Codespace services stop when the Codespace is stopped or suspended,
+so run the launcher again after resuming it. See [`LOCAL_DEVELOPMENT.md`](./LOCAL_DEVELOPMENT.md)
+for ports, troubleshooting, and setup details.
+
 ---
 
 ## How to think about this monorepo

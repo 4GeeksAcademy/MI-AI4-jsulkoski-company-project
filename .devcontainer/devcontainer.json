@@ -2,7 +2,14 @@
   "name": "ai-engineering-monorepo",
   "image": "mcr.microsoft.com/devcontainers/universal:2",
   "features": {
-    "ghcr.io/devcontainers/features/sshd:1": {}
+    "ghcr.io/devcontainers/features/sshd:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    },
+    "ghcr.io/astral-sh/uv:latest": {}
   },
   "mounts": [
     "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
@@ -28,7 +35,7 @@
     }
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "postStartCommand": "if [ -S /var/run/docker.sock ]; then sudo chmod 666 /var/run/docker.sock; fi",
-  "forwardPorts": [3000, 8000, 5678],
+  "postStartCommand": "bash .devcontainer/post-start.sh",
+  "forwardPorts": [3000, 3001, 3002, 8000, 8080],
   "remoteUser": "codespace"
 }

@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Enable Corepack and make pnpm available for JS/TS workspaces.
-corepack enable || true
-corepack prepare pnpm@latest --activate || true
+# The devcontainer features provide Node/npm, Python 3.12, and uv.
+command -v npm >/dev/null || { echo "npm is missing from the Codespace PATH." >&2; exit 1; }
+command -v uv >/dev/null || { echo "uv is missing from the Codespace PATH." >&2; exit 1; }
 
-if [[ -f pyproject.toml ]]; then
-	python -m pip install --upgrade pip uv
-	uv sync
-else
-	echo "No root pyproject.toml found; skipping Python dependency sync."
-fi
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+echo "Installing the locked Nexova API environment..."
+uv sync --project "$repo_root/services/api" --locked
+
+for app in \
+	uis/talent-pipeline-tracker \
+	uis/application \
+	uis/backoffice \
+	uis/website; do
+	echo "Installing locked dependencies for $app..."
+	(cd "$repo_root/$app" && npm ci --no-audit --no-fund)
+done
 
 echo "Devcontainer setup complete."
