@@ -20,7 +20,7 @@ Open `http://127.0.0.1:8000/docs` to explore the API. Register with `POST /users
 - `POST /users` — register (role always defaults to `user`); accepts optional name, phone, and address for the linked profile.
 - `GET /users`, `GET /users/{user_id}` — authenticated user listing and self lookup; a user may look up another user only as an admin.
 - `PUT /users/{user_id}` — update own email/password; role changes require admin. Admins can update other users.
-- `DELETE /users/{user_id}` — admin-only delete; removes the linked profile as well.
+- `DELETE /users/{user_id}` — users may delete their own account; only admins may delete another user. Deletion also removes the linked profile.
 - `POST /auth/login` — validate credentials and return a signed JWT.
 - `GET /auth/me` — authenticated email, role, and linked profile.
 - `GET /profiles/me`, `PUT /profiles/me` — authenticated user's profile.

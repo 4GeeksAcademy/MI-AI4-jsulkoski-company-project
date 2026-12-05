@@ -1,4 +1,6 @@
-def test_business_routes_are_not_present_until_implemented(client):
+def test_all_five_non_auth_routes_reject_missing_token(client):
+    assert client.get("/profiles/me").status_code == 401
+    assert client.put("/profiles/me", json={"name": "Unauthenticated"}).status_code == 401
     assert client.get("/health").status_code == 401
     assert client.get("/system/status").status_code == 401
     assert client.get("/system/identity").status_code == 401
