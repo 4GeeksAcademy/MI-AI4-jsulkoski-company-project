@@ -1,11 +1,12 @@
 import hashlib
+import hmac
 import logging
 import secrets
 from datetime import UTC, datetime, timedelta
 from html import escape
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 from starlette.concurrency import run_in_threadpool
@@ -23,6 +24,8 @@ from api.schemas import (
 from api.security import authenticate_user, create_access_token, get_current_user
 from api.services import (
     change_password as update_password,
+)
+from api.services import (
     get_profile_by_user_id,
     get_user_by_email,
     reset_password_with_token,
@@ -31,6 +34,19 @@ from api.services import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 logger = logging.getLogger(__name__)
 RESET_TOKEN_MINUTES = 30
+RESET_REQUEST_LIMIT = 3
+RESET_REQUEST_WINDOW = timedelta(hours=1)
+
+
+def _record_reset_event(database: AuthDatabase, request: Request, outcome: str) -> None:
+    database.password_reset_audit.insert(
+        {
+            "event": "password_reset",
+            "outcome": outcome,
+            "timestamp": datetime.now(UTC).isoformat(),
+            "ip_address": request.client.host if request.client else None,
+        }
+    )
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -49,16 +65,29 @@ def login(
 
 @router.post("/forgot-password", status_code=status.HTTP_200_OK)
 async def forgot_password(
-    payload: ForgotPasswordRequest, database: AuthDatabase = Depends(get_database)
+    payload: ForgotPasswordRequest,
+    database: AuthDatabase = Depends(get_database),
 ) -> dict[str, str]:
     # Always return the same response; don't reveal whether an account exists.
-    user = get_user_by_email(database, str(payload.email))
+    settings = get_settings()
+    email = str(payload.email).casefold()
+    now = datetime.now(UTC)
+    email_hash = hmac.new(
+        settings.secret_key.get_secret_value().encode("utf-8"),
+        email.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    allowed = database.allow_password_reset_request(
+        email_hash,
+        now.isoformat(),
+        (now - RESET_REQUEST_WINDOW).isoformat(),
+        RESET_REQUEST_LIMIT,
+    )
+    user = get_user_by_email(database, email) if allowed else None
     if user is not None and user.get("is_active", False):
-        settings = get_settings()
         if settings.resend_api_key is not None:
             import resend
 
-            token = secrets.token_urlsafe(32)
             issued_at = datetime.now(UTC)
             expires_at = issued_at + timedelta(minutes=RESET_TOKEN_MINUTES)
             settings_claims = {
@@ -120,7 +149,9 @@ async def forgot_password(
 
 @router.post("/reset-password")
 def reset_password(
-    payload: ResetPasswordRequest, database: AuthDatabase = Depends(get_database)
+    payload: ResetPasswordRequest,
+    request: Request,
+    database: AuthDatabase = Depends(get_database),
 ) -> dict[str, str]:
     settings = get_settings()
     try:
@@ -132,10 +163,13 @@ def reset_password(
         if claims.get("purpose") != "password_reset" or not isinstance(claims.get("sub"), str):
             raise JWTError("Invalid reset token purpose")
     except (JWTError, ValueError, TypeError):
+        _record_reset_event(database, request, "rejected")
         raise HTTPException(status_code=400, detail="Reset token is invalid or expired") from None
 
     if not reset_password_with_token(database, payload.token, payload.new_password):
+        _record_reset_event(database, request, "rejected")
         raise HTTPException(status_code=400, detail="Reset token is invalid, expired, or already used")
+    _record_reset_event(database, request, "succeeded")
     return {"message": "Password has been reset successfully."}
 
 
