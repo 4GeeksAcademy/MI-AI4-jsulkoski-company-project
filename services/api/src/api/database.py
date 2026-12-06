@@ -37,6 +37,31 @@ class AuthDatabase:
     def password_reset_tokens(self):
         return self.db.table("password_reset_tokens")
 
+    @property
+    def password_reset_requests(self):
+        return self.db.table("password_reset_requests")
+
+    @property
+    def password_reset_audit(self):
+        return self.db.table("password_reset_audit")
+
+    def allow_password_reset_request(
+        self, email_hash: str, requested_at: str, cutoff: str, limit: int
+    ) -> bool:
+        """Persist an hourly reset-request counter, including across app restarts."""
+        from tinydb import Query
+
+        with self._lock:
+            requests = self.password_reset_requests
+            requests.remove(Query().requested_at <= cutoff)
+            recent = requests.search(
+                (Query().email_hash == email_hash) & (Query().requested_at > cutoff)
+            )
+            if len(recent) >= limit:
+                return False
+            requests.insert({"email_hash": email_hash, "requested_at": requested_at})
+            return True
+
     def close(self) -> None:
         with self._lock:
             if self._db is not None:

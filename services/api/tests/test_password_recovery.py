@@ -65,6 +65,39 @@ def test_forgot_password_is_generic_for_registered_and_unknown_email(monkeypatch
     assert "30 minutes" in sent["text"]
 
 
+def test_forgot_password_limits_each_normalized_email_per_hour(monkeypatch, client):
+    register(client)
+    sends = []
+
+    def send(payload):
+        sends.append(payload)
+        return SimpleNamespace(error=None)
+
+    import sys
+
+    monkeypatch.setitem(
+        sys.modules,
+        "resend",
+        SimpleNamespace(api_key=None, Emails=SimpleNamespace(send=send)),
+    )
+    monkeypatch.setattr(
+        auth_router,
+        "get_settings",
+        lambda: get_settings().model_copy(update={"resend_api_key": SecretStr("test-key")}),
+    )
+
+    responses = [
+        client.post("/auth/forgot-password", json={"email": email})
+        for email in ["person@example.com", "PERSON@example.com", "Person@example.com", "person@example.com"]
+    ]
+    assert all(response.status_code == 200 for response in responses)
+    assert all(response.json() == responses[0].json() for response in responses)
+    assert len(sends) == auth_router.RESET_REQUEST_LIMIT
+    records = get_database().password_reset_requests.all()
+    assert len(records) == auth_router.RESET_REQUEST_LIMIT
+    assert "person@example.com" not in records[0]["email_hash"]
+
+
 def test_reset_token_is_single_use_and_updates_password(monkeypatch, client):
     register(client)
     sent = fake_resend(monkeypatch)
@@ -82,11 +115,21 @@ def test_reset_token_is_single_use_and_updates_password(monkeypatch, client):
     assert client.post(
         "/auth/reset-password", json={"token": token, "new_password": "new-safe-password-234"}
     ).status_code == 200
+    audit = get_database().password_reset_audit.all()
+    assert len(audit) == 1
+    assert audit[0]["event"] == "password_reset"
+    assert audit[0]["outcome"] == "succeeded"
+    assert audit[0]["ip_address"] == "testclient"
+    datetime.fromisoformat(audit[0]["timestamp"])
     assert login(client, password="new-safe-password-234").status_code == 200
     assert client.post(
         "/auth/reset-password", json={"token": token, "new_password": "another-safe-password-345"}
     ).status_code == 400
     assert get_database().password_reset_tokens.all()[0]["used"] is True
+    assert [entry["outcome"] for entry in get_database().password_reset_audit.all()] == [
+        "succeeded",
+        "rejected",
+    ]
 
 
 def test_reset_rejects_expired_and_tampered_tokens(client):

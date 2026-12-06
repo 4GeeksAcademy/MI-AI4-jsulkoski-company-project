@@ -32,6 +32,10 @@ Open `http://127.0.0.1:8000/docs` to explore the API. Register with `POST /users
 
 Passwords are bcrypt hashes using `from passlib.hash import bcrypt` from the requested libpass compatibility package; plain-text passwords are never persisted or returned.
 
+### Password recovery safeguards
+
+`POST /auth/forgot-password` uses the same generic response for registered, unknown, and rate-limited addresses. Requests are limited to **3 per normalized email address per rolling hour**. The limiter stores only an HMAC of the normalized email and request timestamps in the `password_reset_requests` TinyDB table, and its state persists across application restarts. The reset audit trail is stored in `password_reset_audit`; each valid reset attempt is recorded with a UTC timestamp, the outcome (`succeeded` or `rejected`), and the request's direct client IP (`Request.client.host`). Forwarded-IP headers are not trusted by this endpoint.
+
 Password reset delivery uses the repository-root `.env` variables `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (defaults to `onboarding@resend.dev`), and `RESET_PASSWORD_URL` (defaults to `http://127.0.0.1:8080/reset-password/`). `RESEND_TO_EMAIL` is used for recruiting application mail and does not affect password reset delivery, which goes to the account's email. The generic forgot-password response is returned even when email delivery is unconfigured or fails. Configure a verified Resend sender domain and a public HTTPS `RESET_PASSWORD_URL` for deployment.
 
 ## Tests
