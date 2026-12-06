@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+import hashlib
 from threading import RLock
 from uuid import uuid4
 
@@ -84,6 +85,35 @@ def update_user(database: AuthDatabase, user_id: str, payload: UserUpdate) -> di
         if changes:
             database.users.update(changes, Query().id == user_id)
         return _public_user(get_user_by_id(database, user_id))
+
+
+def change_password(database: AuthDatabase, user_id: str, new_password: str) -> None:
+    if len(new_password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=422, detail="Password must not exceed 72 UTF-8 bytes")
+    with _write_lock:
+        if get_user_by_id(database, user_id) is None:
+            raise HTTPException(status_code=404, detail="User not found")
+        database.users.update({"hashed_password": bcrypt.hash(new_password)}, Query().id == user_id)
+
+
+def reset_password_with_token(database: AuthDatabase, token: str, new_password: str) -> bool:
+    if len(new_password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=422, detail="Password must not exceed 72 UTF-8 bytes")
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with _write_lock:
+        record = database.password_reset_tokens.get(Query().token_hash == token_hash)
+        if record is None or record.get("used"):
+            return None
+        expires_at = datetime.fromisoformat(record["expires_at"])
+        if expires_at <= datetime.now(UTC):
+            return False
+        if get_user_by_id(database, record["user_id"]) is None:
+            return False
+        database.users.update(
+            {"hashed_password": bcrypt.hash(new_password)}, Query().id == record["user_id"]
+        )
+        database.password_reset_tokens.update({"used": True}, Query().token_hash == token_hash)
+        return True
 
 
 def delete_user(database: AuthDatabase, user_id: str) -> bool:

@@ -33,6 +33,10 @@ class AuthDatabase:
     def profiles(self):
         return self.db.table("profiles")
 
+    @property
+    def password_reset_tokens(self):
+        return self.db.table("password_reset_tokens")
+
     def close(self) -> None:
         with self._lock:
             if self._db is not None:
