@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     algorithm: str = "HS256"
     database_path: str = "data/auth.json"
+    resend_api_key: SecretStr | None = None
+    resend_from_email: str = "onboarding@resend.dev"
+    resend_to_email: str = "jsulkoski@gmail.com"
+    reset_password_url: str = "http://127.0.0.1:8080/reset-password/"
 
     # Allow local API configuration and the repository-root .env used in the
     # monorepo. Process environment variables still take precedence.

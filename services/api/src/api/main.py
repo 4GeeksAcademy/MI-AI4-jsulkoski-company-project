@@ -1,9 +1,17 @@
 from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from api.routers import auth, profiles, system, users
+from api.routers import applications, auth, profiles, system, users
 from api.security import get_current_user
 
 app = FastAPI(title="Nexova API", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:8080", "http://127.0.0.1:8080"],
+    allow_methods=["POST"],
+    allow_headers=["Content-Type", "Authorization"],
+)
+app.include_router(applications.router)
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(profiles.router)

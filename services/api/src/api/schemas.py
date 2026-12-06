@@ -84,6 +84,23 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+    model_config = ConfigDict(extra="forbid")
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(max_length=4096)
+    new_password: str = Field(min_length=8, max_length=128)
+    model_config = ConfigDict(extra="forbid")
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+    model_config = ConfigDict(extra="forbid")
+
+
 class AuthMeResponse(BaseModel):
     email: EmailStr
     role: UserRole
