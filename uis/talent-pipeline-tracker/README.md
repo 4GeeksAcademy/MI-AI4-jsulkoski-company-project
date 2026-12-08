@@ -29,6 +29,6 @@ Open [http://localhost:3000](http://localhost:3000).
 - Status and stage labels match the briefing (never raw API values).
 - Notes visible only within candidate detail view — private internal feedback.
 - Visible loading, success, and error feedback for asynchronous API operations.
-- Nexova account sign-in at `/login`, registration at `/register`, and profile management at `/account/profile`.
-- Client-side guards for all candidate and account views; JWTs are kept in localStorage, and protected Nexova API requests use bearer authorization.
+- Nexova account sign-in at `/login`, password recovery at `/forgot-password`, registration at `/register`, and profile management at `/account/profile`.
+- Client-side guards for all candidate and account views; login, registration, and password recovery are public, JWTs are kept in localStorage, and protected Nexova API requests use bearer authorization.
 - The static public website in `uis/website` remains public and does not use this app's authentication guard.
