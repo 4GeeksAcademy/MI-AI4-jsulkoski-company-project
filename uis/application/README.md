@@ -1,6 +1,6 @@
 # Integration startup (2026-12-04)
 
-Run the combined API using services/api/README.md, then `npm run dev` here at http://localhost:3002. Sign in or create an account. Browser requests use /api; Next rewrites them to SUPPLIER_API_INTERNAL_URL (default http://127.0.0.1:8000). NEXT_PUBLIC_API_URL is not used by this app. Tokens stay in memory; reload signs out.
+Run the combined API using services/api/README.md, then `npm run dev` here at http://localhost:3002. Sign in or create an account. Forgot-password and reset-password flows are hosted in this back office at `/forgot-password` and `/reset-password`. Configure API `RESET_PASSWORD_URL` to the deployed back-office reset URL so recovery emails return here. Browser requests use /api; Next rewrites them to SUPPLIER_API_INTERNAL_URL (default http://127.0.0.1:8000). NEXT_PUBLIC_API_URL is not used by this app. Tokens stay in local storage scoped to this back-office origin.
 
 ## Back-office structure
 

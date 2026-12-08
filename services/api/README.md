@@ -61,3 +61,5 @@ Configure `SECRET_KEY` (at least 32 random characters), `ACCESS_TOKEN_EXPIRE_MIN
 wins. `CORS_ORIGINS` is a comma-separated allowlist. Do not use one database file for
 both auth and supplier data. See `docs/integration/reconciliation.md` for validation
 results, retained contracts and known limitations.
+
+Password recovery emails link to `RESET_PASSWORD_URL` (default `http://127.0.0.1:3002/reset-password`), the reset form hosted by the integrated back office. Set this variable to the public HTTPS URL of the back-office `/reset-password` route in deployed environments.
