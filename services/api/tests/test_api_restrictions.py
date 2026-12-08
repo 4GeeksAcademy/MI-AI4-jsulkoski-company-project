@@ -1,7 +1,15 @@
-def test_system_routes_require_authentication(client):
+def test_all_five_non_auth_routes_reject_missing_token(client):
+    assert client.get("/profiles/me").status_code == 401
+    assert client.put("/profiles/me", json={"name": "Unauthenticated"}).status_code == 401
     assert client.get("/health").status_code == 401
     assert client.get("/system/status").status_code == 401
     assert client.get("/system/identity").status_code == 401
+    assert client.get("/users").status_code == 401
+    assert client.get("/auth/me").status_code == 401
+    assert client.post(
+        "/auth/change-password",
+        json={"current_password": "old-password", "new_password": "new-password-123"},
+    ).status_code == 401
 
 
 def test_system_routes_require_valid_token(client):

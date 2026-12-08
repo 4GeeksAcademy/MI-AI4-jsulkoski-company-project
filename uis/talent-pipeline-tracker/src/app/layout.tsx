@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import WorkspaceNav from "@/components/workspace-nav";
+import { Suspense } from "react";
+import AuthGuard from "@/components/auth-guard";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,10 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>
-        <WorkspaceNav />
-        {children}
-      </body>
+      <body><Suspense fallback={<main className="page-shell"><p className="state-card">Checking your session…</p></main>}><AuthGuard>{children}</AuthGuard></Suspense></body>
     </html>
   );
 }

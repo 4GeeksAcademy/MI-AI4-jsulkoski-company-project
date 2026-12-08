@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.config import get_settings
 from api.incidents.router import router as incidents_router
-from api.routers import auth, profiles, system, users
+from api.routers import applications, auth, profiles, system, users
 from api.security import get_current_user
 from api.suppliers.router import router as suppliers_router
 from api.suppliers.seed import seed
@@ -19,16 +19,22 @@ async def lifespan(app: FastAPI):
     yield
     app.state.incident_results.clear()
 
-
-app = FastAPI(title="Nexova API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Nexova API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin.strip() for origin in get_settings().cors_origins.split(",") if origin.strip()],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+    ],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
+app.include_router(applications.router)
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(users.protected_router)
 app.include_router(profiles.router)
 app.include_router(system.router)
 app.include_router(suppliers_router, dependencies=[Depends(get_current_user)])

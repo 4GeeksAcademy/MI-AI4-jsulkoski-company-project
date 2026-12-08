@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "python-jose[cryptography]>=3.5.0",
     "python-multipart>=0.0.34",
+    "resend>=2.0.0",
     "tinydb>=4.9.0",
     "uvicorn[standard]>=0.55.0",
 ]
