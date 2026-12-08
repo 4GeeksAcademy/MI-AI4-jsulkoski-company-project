@@ -1,0 +1,40 @@
+# Integration startup (2026-12-04)
+
+Run the combined API using services/api/README.md, then `npm run dev` here at http://localhost:3002. Sign in or create an account. Browser requests use /api; Next rewrites them to SUPPLIER_API_INTERNAL_URL (default http://127.0.0.1:8000). NEXT_PUBLIC_API_URL is not used by this app. Tokens stay in memory; reload signs out.
+
+## Back-office structure
+
+This Next.js application is the Nexova back office. It provides an authenticated shared shell, overview, supplier directory at `/suppliers`, and incident analysis at `/incidents`. Both modules use the same session and combined FastAPI API, so users sign in once for supplier and incident workflows. The bearer token is stored in local storage scoped to this back-office origin so it survives reloads/new tabs, and sign-out is synchronized between back-office tabs. The Talent Pipeline Tracker remains a separate app because it uses a different API contract and origin, so the initial transition into the back office may require sign-in.
+
+The talent tracker link can be overridden with `NEXT_PUBLIC_TALENT_URL`; its default is `http://localhost:3000` for local development. The former incident Vite app remains available at `http://localhost:3001` as a standalone legacy frontend, but use `/incidents` in this back office for the integrated workflow.
+
+The back office and API follow a modular-monolith approach: supplier and incident capabilities remain domain-separated in the API and are exposed through one deployable service. The public website remains separate from the authenticated internal back office.
+
+The original assignment instructions below describe its pre-integration setup.
+
+---
+
+# Nexova People & Operations Back Office
+
+Next.js back-office shell and supplier-management interface backed by `services/api`.
+
+## Run
+
+Start the API in one terminal using the instructions in `services/api/README.md`. In another terminal:
+
+```sh
+cd uis/application
+npm install
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 npm run dev
+```
+
+Open `http://localhost:3002`. Configure `SUPPLIER_API_INTERNAL_URL` if the API is not reachable at `http://127.0.0.1:8000` from the Next.js server. The frontend uses the same-origin `/api` rewrite; do not put secrets in `NEXT_PUBLIC_*` variables.
+
+## Included
+
+- Supplier list with search by name/contact email.
+- Country and product-category filters using the API query endpoints.
+- Supplier registration, rate edits, and activate/suspend controls.
+- Status badges and update-date display.
+- Incident CSV analysis, metrics and breakdowns, and results export at `/incidents`.
+- Shared navigation shell, overview page, and a link to the separate talent tracker.

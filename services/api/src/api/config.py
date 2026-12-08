@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     algorithm: str = "HS256"
     database_path: str = "data/auth.json"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001,http://localhost:3002,http://127.0.0.1:3002"
     resend_api_key: SecretStr | None = None
     resend_from_email: str = "onboarding@resend.dev"
     resend_to_email: str = "jsulkoski@gmail.com"

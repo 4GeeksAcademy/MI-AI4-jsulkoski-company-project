@@ -1,7 +1,7 @@
 [project]
 name = "api"
 version = "0.1.0"
-description = "Add your description here"
+description = "Nexova API: authentication, suppliers, and incident analysis"
 readme = "README.md"
 authors = [
     { name = "jsulkoski", email = "jsulkoski@gmail.com" }
@@ -22,6 +22,7 @@ dependencies = [
 
 [project.scripts]
 api = "api:main"
+seed = "api.suppliers.seed:main"
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]
