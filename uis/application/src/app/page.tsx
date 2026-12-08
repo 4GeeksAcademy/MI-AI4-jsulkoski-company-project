@@ -31,7 +31,7 @@ export default function Home() {
           <span className="module-icon">◇</span><span className="module-status">Available here</span>
           <h2>Supplier directory</h2><p>Manage partners, supplier categories, rates, and renewals.</p><span className="module-link">Open directory <span aria-hidden="true">→</span></span>
         </Link>
-        <a className="module-card" href={talentAppUrl} target="_blank" rel="noreferrer">
+        <a className="module-card" href={talentAppUrl} target="_blank" rel="noopener noreferrer" aria-label="Open Talent pipeline in a new tab">
           <span className="module-icon">♙</span><span className="module-status linked">Separate app</span>
           <h2>Talent pipeline</h2><p>Review candidate records and recruitment stages.</p><span className="module-link">Open talent tracker <span aria-hidden="true">↗</span></span>
         </a>
