@@ -19,6 +19,7 @@ app.add_middleware(
 app.include_router(applications.router)
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(users.protected_router)
 app.include_router(profiles.router)
 app.include_router(system.router)
 
