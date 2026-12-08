@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { useSession } from "@/components/AuthGate";
+import { useSession } from "@/components/session-context";
 
 function appUrl(port: number, override: string | undefined, currentHost: string): string {
   if (override) return override;
@@ -37,6 +37,11 @@ export default function BackofficeShell({ children }: { children: ReactNode }) {
     if (item.label === "Talent pipeline") return { ...item, href: talentUrl };
     return item;
   });
+  const currentPage = pathname === "/suppliers" || pathname.startsWith("/suppliers/")
+    ? "Supplier directory"
+    : pathname === "/incidents" || pathname.startsWith("/incidents/")
+      ? "Incident analysis"
+      : "Overview";
 
   return (
     <div className="backoffice-layout">
@@ -52,10 +57,10 @@ export default function BackofficeShell({ children }: { children: ReactNode }) {
             const content = <>
               <span className="nav-icon" aria-hidden="true">{item.icon}</span>
               <span>{item.label}</span>
-              {item.external && <span className="external-mark" aria-label="opens separate app">↗</span>}
+              {item.external && <span className="external-mark" aria-hidden="true">↗</span>}
             </>;
             return item.external ? (
-              <a className={`nav-link${active ? " active" : ""}`} href={item.href} key={item.label} title={`Opens the ${item.label} app`} target="_blank" rel="noreferrer">
+              <a className="nav-link" href={item.href} key={item.label} aria-label={`${item.label} (opens in a new tab)`} title={`Opens the separate ${item.label} app in a new tab`} target="_blank" rel="noopener noreferrer">
                 {content}
               </a>
             ) : (
@@ -70,7 +75,7 @@ export default function BackofficeShell({ children }: { children: ReactNode }) {
 
       <div className="backoffice-main">
         <header className="topbar">
-          <div><span className="eyebrow">Nexova</span><span className="topbar-divider">/</span><span className="eyebrow">People &amp; Operations</span></div>
+          <div className="topbar-location" aria-label={`Nexova back office, ${currentPage}`}><span className="eyebrow">Nexova</span><span className="topbar-divider" aria-hidden="true">/</span><span className="eyebrow">{currentPage}</span></div>
           <button className="user-chip" type="button" onClick={logout}>Sign out</button>
         </header>
         <main className="workspace">{children}</main>

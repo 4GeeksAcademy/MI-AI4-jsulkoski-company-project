@@ -1,12 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import BackofficeShell from "@/components/BackofficeShell";
+import { SessionContext } from "@/components/session-context";
 
 const SESSION_KEY = "nexova.backoffice.access_token";
-const SessionContext = createContext<{ request: typeof fetch; logout: () => void } | null>(null);
 
 function subscribeToSession(onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange);
@@ -27,12 +28,6 @@ function getServerToken() {
 
 function notifySessionChanged() {
   window.dispatchEvent(new Event("nexova-session-change"));
-}
-
-export function useSession() {
-  const session = useContext(SessionContext);
-  if (!session) throw new Error("Session provider is missing");
-  return session;
 }
 
 export default function AuthGate({ children, apiBase = "/api" }: { children: ReactNode; apiBase?: string }) {
@@ -89,7 +84,11 @@ export default function AuthGate({ children, apiBase = "/api" }: { children: Rea
   const publicRecoveryRoute = pathname === "/forgot-password" || pathname === "/reset-password";
   if (publicRecoveryRoute) return <>{children}</>;
 
-  if (token) return <SessionContext.Provider value={{ request, logout: () => { clearSession(); setError(""); } }}>{children}</SessionContext.Provider>;
+  if (token) return (
+    <SessionContext.Provider value={{ request, logout: () => { clearSession(); setError(""); } }}>
+      <BackofficeShell>{children}</BackofficeShell>
+    </SessionContext.Provider>
+  );
 
   return <main className="auth-page">
     <section className="auth-card" aria-labelledby="auth-title">
