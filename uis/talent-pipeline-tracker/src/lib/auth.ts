@@ -186,6 +186,14 @@ export async function register(input: {
   );
 }
 
+export async function requestPasswordReset(email: string): Promise<void> {
+  await authRequest<unknown>(
+    "/auth/forgot-password",
+    { method: "POST", body: JSON.stringify({ email }) },
+    false,
+  );
+}
+
 export async function updateMyProfile(input: {
   name: string;
   phone: string;

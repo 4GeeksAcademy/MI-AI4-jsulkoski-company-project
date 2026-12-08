@@ -9,7 +9,7 @@ export default function AuthGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [authorizedPath, setAuthorizedPath] = useState<string | null>(null);
-  const isPublicAuthPage = pathname === "/login" || pathname === "/register";
+  const isPublicAuthPage = ["/login", "/register", "/forgot-password"].includes(pathname);
 
   useEffect(() => {
     if (isPublicAuthPage) return;
