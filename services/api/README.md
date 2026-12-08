@@ -28,7 +28,10 @@ Open `http://127.0.0.1:8000/docs` to explore the API. Register with `POST /users
 - `POST /auth/change-password` — authenticated password change; requires the current password.
 - `GET /auth/me` — authenticated email, role, and linked profile.
 - `GET /profiles/me`, `PUT /profiles/me` — authenticated user's profile.
-- `GET /health`, `GET /system/status`, `GET /system/identity` — protected system endpoints, illustrating how non-auth routes require bearer tokens.
+- `GET /health`, `GET /system/status`, `GET /system/identity` — protected system endpoints.
+- `GET /profiles/me`, `PUT /profiles/me`, user-management routes other than `POST /users`, and `/auth/me` and `/auth/change-password` — protected by the same JWT dependency. Protected routers apply authentication at router level so new endpoints added to those routers are protected by default.
+
+The current `services/api` source does not define supplier or incident routes. When those business routers are added, put `Depends(get_current_user)` on the router itself (or on each route) so they require the same bearer token. Public entry points such as `POST /users`, login/password-recovery routes, and `POST /applications` remain unauthenticated by design.
 
 Passwords are bcrypt hashes using `from passlib.hash import bcrypt` from the requested libpass compatibility package; plain-text passwords are never persisted or returned.
 

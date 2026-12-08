@@ -12,6 +12,11 @@ from api.services import (
 )
 
 router = APIRouter(prefix="/users", tags=["users"])
+protected_router = APIRouter(
+    prefix="/users",
+    tags=["users"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 def _admin_only(current_user: dict) -> None:
@@ -24,14 +29,14 @@ def register_user(payload: UserCreate, database: AuthDatabase = Depends(get_data
     return UserRead.model_validate(create_user(database, payload))
 
 
-@router.get("", response_model=list[UserRead])
+@protected_router.get("", response_model=list[UserRead])
 def read_users(
     current_user: dict = Depends(get_current_user), database: AuthDatabase = Depends(get_database)
 ) -> list[UserRead]:
     return [UserRead.model_validate(user) for user in list_users(database)]
 
 
-@router.get("/{user_id}", response_model=UserRead)
+@protected_router.get("/{user_id}", response_model=UserRead)
 def read_user(
     user_id: str,
     current_user: dict = Depends(get_current_user),
@@ -45,7 +50,7 @@ def read_user(
     return UserRead.model_validate({key: value for key, value in user.items() if key != "hashed_password"})
 
 
-@router.put("/{user_id}", response_model=UserRead)
+@protected_router.put("/{user_id}", response_model=UserRead)
 def edit_user(
     user_id: str,
     payload: UserUpdate,
@@ -57,7 +62,7 @@ def edit_user(
     return UserRead.model_validate(update_user(database, user_id, payload))
 
 
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@protected_router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_user(
     user_id: str,
     current_user: dict = Depends(get_current_user),

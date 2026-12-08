@@ -5,7 +5,11 @@ from api.schemas import ProfileRead, ProfileUpdate
 from api.security import get_current_user
 from api.services import get_profile_by_user_id, update_profile
 
-router = APIRouter(prefix="/profiles", tags=["profiles"])
+router = APIRouter(
+    prefix="/profiles",
+    tags=["profiles"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.get("/me", response_model=ProfileRead)
