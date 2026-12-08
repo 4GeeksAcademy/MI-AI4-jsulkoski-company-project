@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useState, useSyncExternalStore } from "react";
 import type { FormEvent, ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const SESSION_KEY = "nexova.backoffice.access_token";
 const SessionContext = createContext<{ request: typeof fetch; logout: () => void } | null>(null);
@@ -34,6 +36,7 @@ export function useSession() {
 }
 
 export default function AuthGate({ children, apiBase = "/api" }: { children: ReactNode; apiBase?: string }) {
+  const pathname = usePathname();
   const token = useSyncExternalStore(subscribeToSession, getStoredToken, getServerToken);
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -83,19 +86,24 @@ export default function AuthGate({ children, apiBase = "/api" }: { children: Rea
     }
   }
 
-  if (token) return <SessionContext.Provider value={{ request, logout: () => { clearSession(); setError(""); } }}>
-    <div style={{ padding: 12, textAlign: "right" }}><button onClick={() => { clearSession(); setError(""); }}>Sign out</button></div>
-    {children}
-  </SessionContext.Provider>;
+  const publicRecoveryRoute = pathname === "/forgot-password" || pathname === "/reset-password";
+  if (publicRecoveryRoute) return <>{children}</>;
 
-  return <main style={{ maxWidth: 420, margin: "64px auto", padding: 24, fontFamily: "system-ui" }}>
-    <h1>{register ? "Create a Nexova account" : "Sign in to Nexova"}</h1>
-    <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
-      <label>Email<input name="email" type="email" autoComplete="username" required style={{ display: "block", width: "100%" }} /></label>
-      <label>Password<input name="password" type="password" autoComplete={register ? "new-password" : "current-password"} minLength={register ? 8 : undefined} required style={{ display: "block", width: "100%" }} /></label>
-      {error && <p role="alert">{error}</p>}
-      <button disabled={busy}>{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</button>
-      <button type="button" disabled={busy} onClick={() => { setRegister(!register); setError(""); }}>{register ? "Use an existing account" : "Create an account"}</button>
-    </form>
+  if (token) return <SessionContext.Provider value={{ request, logout: () => { clearSession(); setError(""); } }}>{children}</SessionContext.Provider>;
+
+  return <main className="auth-page">
+    <section className="auth-card" aria-labelledby="auth-title">
+      <Link className="auth-brand" href="/">Nexova <span>Back office</span></Link>
+      <h1 id="auth-title">{register ? "Create a Nexova account" : "Sign in to Nexova"}</h1>
+      <p className="auth-intro">Access your shared People &amp; Operations workspace.</p>
+      <form onSubmit={submit} className="auth-form">
+        <label>Email<input name="email" type="email" autoComplete="username" required /></label>
+        <label>Password<input name="password" type="password" autoComplete={register ? "new-password" : "current-password"} minLength={register ? 8 : undefined} required /></label>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="button" disabled={busy}>{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</button>
+      </form>
+      {!register && <Link className="auth-forgot" href="/forgot-password">Forgot your password?</Link>}
+      <button className="auth-switch" type="button" disabled={busy} onClick={() => { setRegister(!register); setError(""); }}>{register ? "Use an existing account" : "Create an account"}</button>
+    </section>
   </main>;
 }
