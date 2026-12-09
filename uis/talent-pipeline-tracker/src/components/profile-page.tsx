@@ -73,7 +73,7 @@ export default function ProfilePage() {
       </section>
 
       {loading ? <div className="state-card" role="status"><span className="loading-line"><span className="spinner" /> Loading your profile…</span></div> : null}
-      {error && <div className="state-card state-error" role="alert">{error}</div>}
+      {error && <div className="state-card state-error" role="alert"><p>{error}</p><button className="button button-secondary" type="button" onClick={() => setError(null)}>Dismiss and try again</button><Link className="button button-secondary" href="/">Back to talent pipeline</Link></div>}
       {success && <div className="state-card state-success" role="status">{success}</div>}
       {!loading && user && (
         <form className="form-card" onSubmit={save}>

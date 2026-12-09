@@ -1,25 +1,47 @@
+import logging
 from collections import OrderedDict
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from api.config import get_settings
 from api.incidents.router import router as incidents_router
 from api.routers import applications, auth, profiles, system, users
 from api.security import get_current_user
 from api.suppliers.router import router as suppliers_router
 from api.suppliers.seed import seed
 
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    seed()
+    try:
+        seed()
+    except Exception:
+        logger.exception("Supplier data initialization failed")
+        raise
     app.state.incident_results = OrderedDict()
     yield
     app.state.incident_results.clear()
 
-app = FastAPI(title="Nexova API", version="0.1.0")
+app = FastAPI(title="Nexova API", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(Exception)
+async def unexpected_error_handler(_request, _exc: Exception) -> JSONResponse:
+    logger.exception("Unhandled API error")
+    return JSONResponse(status_code=500, content={"detail": "An unexpected error occurred. Please try again or contact support."})
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error_handler(_request: Request, _exc: RequestValidationError) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Some submitted information is missing or invalid. Review the fields and try again."},
+    )
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

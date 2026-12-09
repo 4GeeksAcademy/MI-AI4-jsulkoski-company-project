@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { categories, Supplier, SupplierCategory, SupplierCountry, SupplierStatus } from "@/types/supplier";
 
-import { useSession } from "@/components/AuthGate";
+import { useSession } from "@/components/session-context";
 
 const API_URL = "/api";
 const categoryLabels: Record<SupplierCategory, string> = {
@@ -18,12 +18,10 @@ const categoryLabels: Record<SupplierCategory, string> = {
   it_and_software_licenses: "IT & software licenses",
 };
 
-function money(supplier: Supplier): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: supplier.currency }).format(supplier.monthly_rate);
-}
-
 function friendlyError(error: unknown): string {
-  return error instanceof Error ? error.message : "The request could not be completed.";
+  return error instanceof Error && error.message.startsWith("SAFE:")
+    ? error.message.slice(5)
+    : "We could not complete that supplier request. Please try again or contact support.";
 }
 
 export default function SupplierDirectoryPage() {
@@ -34,29 +32,38 @@ export default function SupplierDirectoryPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [errorAction, setErrorAction] = useState<"load" | "none">("none");
   const [feedback, setFeedback] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savingRateFor, setSavingRateFor] = useState<number | null>(null);
+  const [savingStatusFor, setSavingStatusFor] = useState<number | null>(null);
   const [rateEdits, setRateEdits] = useState<Record<number, string>>({});
 
   const loadSuppliers = useCallback(async () => {
     setLoading(true);
     setError("");
+    setErrorAction("none");
     try {
       const params = new URLSearchParams();
       if (country) params.set("country", country);
       if (category) params.set("category", category);
       const response = await request(`${API_URL}/suppliers?${params}`, { cache: "no-store" });
-      if (!response.ok) throw new Error(`Could not load suppliers (HTTP ${response.status}).`);
+      if (!response.ok) throw new Error("SAFE:We could not load the supplier directory. Please try again.");
       setSuppliers(await response.json() as Supplier[]);
     } catch (reason) {
       setError(friendlyError(reason));
+      setErrorAction("load");
     } finally {
       setLoading(false);
     }
   }, [country, category, request]);
 
-  useEffect(() => { void loadSuppliers(); }, [loadSuppliers]);
+  useEffect(() => {
+    // Load the selected filter's directory after the component mounts.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadSuppliers();
+  }, [loadSuppliers]);
 
   const visibleSuppliers = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -73,6 +80,7 @@ export default function SupplierDirectoryPage() {
   async function createSupplier(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setErrorAction("none");
     setFeedback("");
     const form = new FormData(event.currentTarget);
     if (form.getAll("categories").length === 0) {
@@ -95,16 +103,15 @@ export default function SupplierDirectoryPage() {
     };
     try {
       const response = await request(`${API_URL}/suppliers`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const body = await response.json().catch(() => null);
       if (!response.ok) {
-        const detail = body && typeof body === "object" && "detail" in body ? JSON.stringify(body.detail) : `HTTP ${response.status}`;
-        throw new Error(`Supplier was not saved: ${detail}`);
+        throw new Error("SAFE:We could not register this supplier. Check the details and try again.");
       }
       setFeedback("Supplier registered successfully.");
       setModalOpen(false);
       await loadSuppliers();
     } catch (reason) {
       setError(friendlyError(reason));
+      setErrorAction("none");
     } finally {
       setSaving(false);
     }
@@ -113,33 +120,43 @@ export default function SupplierDirectoryPage() {
   async function updateRate(supplier: Supplier) {
     const updatedRate = Number(rateEdits[supplier.id] ?? supplier.monthly_rate);
     setError("");
+    setErrorAction("none");
     setFeedback("");
+    setSavingRateFor(supplier.id);
     try {
       const response = await request(`${API_URL}/suppliers/${supplier.id}/rate`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ monthly_rate: updatedRate }) });
       const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.detail ? JSON.stringify(body.detail) : `Rate update failed (HTTP ${response.status}).`);
+      if (!response.ok) throw new Error("SAFE:We could not update this supplier's rate. Please try again.");
       const updated = body as Supplier;
       setSuppliers((current) => current.map((item) => item.id === updated.id ? updated : item));
       setRateEdits((current) => { const next = { ...current }; delete next[supplier.id]; return next; });
       setFeedback(`${supplier.name}'s monthly rate was updated.`);
     } catch (reason) {
       setError(friendlyError(reason));
+      setErrorAction("none");
+    } finally {
+      setSavingRateFor(null);
     }
   }
 
   async function updateStatus(supplier: Supplier) {
     const nextStatus: SupplierStatus = supplier.status === "active" ? "suspended" : "active";
     setError("");
+    setErrorAction("none");
     setFeedback("");
+    setSavingStatusFor(supplier.id);
     try {
       const response = await request(`${API_URL}/suppliers/${supplier.id}/status`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: nextStatus }) });
       const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.detail ? JSON.stringify(body.detail) : `Status update failed (HTTP ${response.status}).`);
+      if (!response.ok) throw new Error("SAFE:We could not update this supplier's status. Please try again.");
       const updated = body as Supplier;
       setSuppliers((current) => current.map((item) => item.id === updated.id ? updated : item));
       setFeedback(`${supplier.name} is now ${nextStatus}.`);
     } catch (reason) {
       setError(friendlyError(reason));
+      setErrorAction("none");
+    } finally {
+      setSavingStatusFor(null);
     }
   }
 
@@ -157,7 +174,7 @@ export default function SupplierDirectoryPage() {
           <div className="stat"><span>Suspended · retained for history</span><strong>{suspendedCount}</strong></div>
         </section>
 
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <div className="error" role="alert"><p>{error}</p>{errorAction === "load" ? <button className="icon-button" type="button" onClick={() => void loadSuppliers()}>Retry loading directory</button> : <button className="icon-button" type="button" onClick={() => setError("")}>Dismiss and try again</button>}</div>}
         {feedback && <p className="success" role="status">{feedback}</p>}
 
         <section className="panel" aria-label="Supplier list">
@@ -175,9 +192,9 @@ export default function SupplierDirectoryPage() {
                     <td><span className="supplier-name">{supplier.name}</span><span className="secondary-text">{supplier.contact_email || "No contact email"}</span>{renewalSoon(supplier.contract_renewal_date) && <span className="renewal-alert">Renewal due within 60 days · {supplier.contract_renewal_date}</span>}</td>
                     <td>{supplier.country}</td>
                     <td><div className="category-list">{supplier.categories.map((item) => <span className="category-tag" key={item}>{categoryLabels[item]}</span>)}</div></td>
-                    <td><div className="actions"><input aria-label={`Monthly rate for ${supplier.name}`} className="input" style={{ width: 105, minHeight: 34 }} type="number" min="0.01" step="0.01" value={rateEdits[supplier.id] ?? supplier.monthly_rate} onChange={(event) => setRateEdits((current) => ({ ...current, [supplier.id]: event.target.value }))} /><span>{supplier.currency}</span><button className="icon-button" onClick={() => void updateRate(supplier)}>Save</button></div><span className="secondary-text">Updated {new Date(supplier.updated_at).toLocaleDateString()}</span></td>
+                    <td><div className="actions"><input aria-label={`Monthly rate for ${supplier.name}`} className="input" style={{ width: 105, minHeight: 34 }} type="number" min="0.01" step="0.01" value={rateEdits[supplier.id] ?? supplier.monthly_rate} onChange={(event) => setRateEdits((current) => ({ ...current, [supplier.id]: event.target.value }))} /><span>{supplier.currency}</span><button className="icon-button" disabled={savingRateFor === supplier.id} onClick={() => void updateRate(supplier)}>{savingRateFor === supplier.id ? "Saving…" : "Save"}</button></div><span className="secondary-text">Updated {new Date(supplier.updated_at).toLocaleDateString()}</span></td>
                     <td><span className={`badge ${supplier.status}`}>{supplier.status}</span></td>
-                    <td><button className="icon-button" onClick={() => void updateStatus(supplier)}>{supplier.status === "active" ? "Suspend" : "Activate"}</button></td>
+                    <td><button className="icon-button" disabled={savingStatusFor === supplier.id} onClick={() => void updateStatus(supplier)}>{savingStatusFor === supplier.id ? "Updating…" : supplier.status === "active" ? "Suspend" : "Activate"}</button></td>
                   </tr>
                 ))}
               </tbody>

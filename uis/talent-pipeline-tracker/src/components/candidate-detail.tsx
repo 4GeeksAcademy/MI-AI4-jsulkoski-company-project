@@ -42,23 +42,21 @@ export default function CandidateDetail({ id }: { id: string }) {
     setLoadError(null);
     setNotesLoading(true);
     setNoteError(null);
-    const [candidateResult, notesResult] = await Promise.allSettled([
-      getCandidate(id),
-      getNotes(id),
-    ]);
-
-    if (candidateResult.status === "fulfilled") {
-      setCandidate(candidateResult.value);
-    } else {
-      setLoadError(getErrorMessage(candidateResult.reason));
+    try {
+      const [candidateResult, notesResult] = await Promise.allSettled([
+        getCandidate(id),
+        getNotes(id),
+      ]);
+      if (candidateResult.status === "fulfilled") setCandidate(candidateResult.value);
+      else setLoadError(getErrorMessage(candidateResult.reason));
+      if (notesResult.status === "fulfilled") setNotes(notesResult.value);
+      else setNoteError(getErrorMessage(notesResult.reason));
+    } catch {
+      setLoadError("We could not load this candidate. Return to the pipeline and try again.");
+    } finally {
+      setLoading(false);
+      setNotesLoading(false);
     }
-    if (notesResult.status === "fulfilled") {
-      setNotes(notesResult.value);
-    } else {
-      setNoteError(getErrorMessage(notesResult.reason));
-    }
-    setLoading(false);
-    setNotesLoading(false);
   }, [id]);
 
   useEffect(() => {
@@ -157,7 +155,7 @@ export default function CandidateDetail({ id }: { id: string }) {
       </div>
 
       {feedback && <div className="state-card state-success" role="status">{feedback}</div>}
-      {mutationError && <div className="state-card state-error" role="alert">{mutationError}</div>}
+      {mutationError && <div className="state-card state-error" role="alert"><p>{mutationError}</p><button className="button button-secondary" type="button" onClick={() => setMutationError(null)}>Dismiss and try again</button></div>}
 
       {loading ? (
         <div className="state-card" role="status"><span className="loading-line"><span className="spinner" /> Loading candidate record…</span></div>
@@ -243,6 +241,7 @@ export default function CandidateDetail({ id }: { id: string }) {
                 <div className="state-card state-error" role="alert">
                   <p>{noteError}</p>
                   <button className="button button-secondary" type="button" onClick={() => setRetry((value) => value + 1)}>Reload notes</button>
+                  <Link className="button button-secondary" href="/">Back to pipeline</Link>
                 </div>
               )}
               {notesLoading ? (

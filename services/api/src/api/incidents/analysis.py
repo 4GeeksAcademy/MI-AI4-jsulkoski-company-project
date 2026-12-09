@@ -112,8 +112,8 @@ def analyze_csv_data(csv_content: str) -> tuple[dict | None, str | None]:
             return None, "File is empty"
 
         records = list(reader)
-    except (csv.Error, TypeError, ValueError) as e:
-        return None, f"Error reading file: {e!s}"
+    except (csv.Error, TypeError, ValueError):
+        return None, "Could not read this file as a valid CSV. Check its format and try again."
 
     if not records:
         return None, "No records found in CSV"

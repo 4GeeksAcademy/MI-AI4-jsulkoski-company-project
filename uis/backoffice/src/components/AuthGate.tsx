@@ -19,7 +19,12 @@ export default function AuthGate({ children, apiBase = "/api" }: { children: Rea
   const request: typeof fetch = useCallback(async (input, init) => {
     const headers = new Headers(init?.headers);
     headers.set("Authorization", `Bearer ${token}`);
-    const response = await fetch(input, { ...init, headers });
+    let response: Response;
+    try {
+      response = await fetch(input, { ...init, headers });
+    } catch {
+      throw new Error("The service is temporarily unavailable. Check your connection and try again.");
+    }
     if (response.status === 401) {
       setToken("");
       setError("Your session expired. Sign in again.");
@@ -48,7 +53,9 @@ export default function AuthGate({ children, apiBase = "/api" }: { children: Rea
       if (!response.ok) throw new Error("Sign-in failed. Check your email and password.");
       setToken((await response.json()).access_token);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to sign in.");
+      setError(reason instanceof Error && !["Failed to fetch", "Load failed"].includes(reason.message)
+        ? reason.message
+        : "We could not complete sign-in. Check your connection and try again.");
     } finally {
       setBusy(false);
     }

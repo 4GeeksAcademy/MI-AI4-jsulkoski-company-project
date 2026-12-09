@@ -6,7 +6,9 @@ Creates incidents-nexova.csv with 100 rows matching the expected BRIEFING output
 
 import csv
 import random
+import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 
 # Constants matching BRIEFING
 VALID_CATEGORIES = ['TECHNICAL', 'BILLING', 'ACCESS', 'HR_QUERY', 'COMPLAINT']
@@ -44,7 +46,7 @@ SATISFACTION_DISTRIBUTION = {
 def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
     """Generate test CSV with controlled distribution and 4 invalid records."""
 
-    full_path = f"{output_dir}/{filename}" if output_dir else filename
+    full_path = Path(output_dir) / filename if output_dir else Path(filename)
 
     rows = []
     ticket_num = 1
@@ -150,16 +152,23 @@ def generate_test_csv(filename='incidents-nexova.csv', output_dir=''):
     random.shuffle(rows)
 
     # Write CSV
-    with open(full_path, 'w', newline='', encoding='utf-8') as f:
-        writer = csv.DictWriter(f, fieldnames=[
-            'ticket_id', 'date', 'client_company', 'category', 'description',
-            'agent_id', 'status', 'customer_email', 'satisfaction_score'
-        ])
-        writer.writeheader()
-        writer.writerows(rows)
+    try:
+        with full_path.open('w', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=[
+                'ticket_id', 'date', 'client_company', 'category', 'description',
+                'agent_id', 'status', 'customer_email', 'satisfaction_score'
+            ])
+            writer.writeheader()
+            writer.writerows(rows)
+    except (OSError, csv.Error, UnicodeError) as error:
+        print(f"Could not write test CSV: {error}", file=sys.stderr)
+        raise
 
     print(f"✓ Generated {full_path} with 100 rows (96 valid, 4 invalid)")
     return full_path
 
 if __name__ == '__main__':
-    generate_test_csv()
+    try:
+        generate_test_csv()
+    except (OSError, csv.Error, UnicodeError):
+        sys.exit(1)

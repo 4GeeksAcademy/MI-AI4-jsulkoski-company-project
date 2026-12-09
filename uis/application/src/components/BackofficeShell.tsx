@@ -30,6 +30,8 @@ export default function BackofficeShell({ children }: { children: ReactNode }) {
   const [talentUrl, setTalentUrl] = useState("http://localhost:3000");
 
   useEffect(() => {
+    // Resolve the browser's forwarded dev-port host only after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTalentUrl(appUrl(3000, process.env.NEXT_PUBLIC_TALENT_URL, window.location.host));
   }, []);
 

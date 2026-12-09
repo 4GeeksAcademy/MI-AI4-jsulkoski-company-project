@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useSession } from "@/components/AuthGate";
+import Link from "next/link";
+import { useSession } from "@/components/session-context";
 import "./incidents.css";
 
 interface AnalysisMetrics {
@@ -16,19 +17,13 @@ interface AnalysisMetrics {
   satisfaction_distribution: Record<number, number>;
 }
 
-function detailMessage(body: unknown, fallback: string): string {
-  if (typeof body === "object" && body !== null && "detail" in body && typeof body.detail === "string") {
-    return body.detail;
-  }
-  return fallback;
-}
-
 export default function IncidentAnalysisPage() {
   const { request } = useSession();
   const [metrics, setMetrics] = useState<AnalysisMetrics | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [exporting, setExporting] = useState(false);
 
   async function analyze(file?: File) {
     if (!file) return;
@@ -45,12 +40,12 @@ export default function IncidentAnalysisPage() {
     setLoading(true);
     try {
       const response = await request("/api/incidents/analyze", { method: "POST", body: form });
-      const body: unknown = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(detailMessage(body, `Analysis failed (HTTP ${response.status}).`));
+      if (!response.ok) throw new Error("We could not analyze this file. Check that it is a valid CSV and try again.");
+      const body: unknown = await response.json();
       setMetrics(body as AnalysisMetrics);
       setFeedback(`${file.name} analyzed successfully.`);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not analyze this file.");
+    } catch {
+      setError("We could not analyze this file. Check your connection and CSV format, then try again.");
     } finally {
       setLoading(false);
     }
@@ -58,11 +53,11 @@ export default function IncidentAnalysisPage() {
 
   async function exportResults() {
     setError("");
+    setExporting(true);
     try {
       const response = await request("/api/incidents/results/export");
       if (!response.ok) {
-        const body: unknown = await response.json().catch(() => null);
-        throw new Error(detailMessage(body, `Export failed (HTTP ${response.status}).`));
+        throw new Error("We could not download the results. Please try again.");
       }
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
@@ -70,8 +65,10 @@ export default function IncidentAnalysisPage() {
       link.download = "results.csv";
       link.click();
       URL.revokeObjectURL(url);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not export results.");
+    } catch {
+      setError("We could not download the results. Please try again.");
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -89,12 +86,12 @@ export default function IncidentAnalysisPage() {
         <span>{loading ? "Please wait while the report is prepared." : "Click to browse or drag a CSV file here. Maximum size: 5 MB."}</span>
       </label>
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <div className="error" role="alert"><p>{error}</p><button className="button secondary" type="button" onClick={() => metrics ? void exportResults() : document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}>{metrics ? "Try download again" : "Choose another CSV"}</button><Link className="button secondary" href="/">Back to workspace</Link></div>}
       {feedback && <p className="success" role="status">{feedback}</p>}
 
       {metrics && (
         <section className="incident-results" aria-label="Incident analysis results">
-          <div className="incident-results-heading"><div><h2>Analysis results</h2><p>{metrics.total_records} records processed</p></div><button type="button" className="button" onClick={() => void exportResults()}>Download results CSV</button></div>
+          <div className="incident-results-heading"><div><h2>Analysis results</h2><p>{metrics.total_records} records processed</p></div><button type="button" className="button" disabled={exporting} onClick={() => void exportResults()}>{exporting ? "Preparing download…" : "Download results CSV"}</button></div>
           <div className="incident-stat-grid">
             <article className="incident-stat"><span>Total records</span><strong>{metrics.total_records}</strong></article>
             <article className="incident-stat"><span>Valid records</span><strong>{metrics.valid_records}</strong><small>{metrics.total_records ? ((metrics.valid_records / metrics.total_records) * 100).toFixed(1) : "0.0"}% of total</small></article>

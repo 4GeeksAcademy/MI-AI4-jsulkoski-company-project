@@ -1,4 +1,3 @@
-import React from 'react'
 import './InvalidRecordsBreakdown.css'
 
 interface InvalidRecordsBreakdownProps {
