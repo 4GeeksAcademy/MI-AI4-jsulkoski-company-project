@@ -25,8 +25,8 @@ export default function ForgotPasswordPage() {
       if (!response.ok) throw new Error("We could not process the request. Please try again.");
       setMessage("If that address is registered, you’ll receive a reset link shortly.");
       formElement.reset();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to request a reset link.");
+    } catch {
+      setError("We could not request a reset link. Check your connection and try again.");
     } finally {
       setBusy(false);
     }

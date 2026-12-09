@@ -7,10 +7,10 @@ Usage: python analyze.py <csv_file_path>
 """
 
 import csv
-import sys
 import re
+import sys
 from collections import defaultdict
-from pathlib import Path
+from csv import Error as CsvError
 
 # Constants
 VALID_CATEGORIES = {'TECHNICAL', 'BILLING', 'ACCESS', 'HR_QUERY', 'COMPLAINT'}
@@ -110,9 +110,11 @@ def analyze_csv(csv_path):
 
             records = list(reader)
     except FileNotFoundError:
-        return None, f"File not found: {csv_path}"
-    except Exception as e:
-        return None, f"Error reading file: {str(e)}"
+        return None, "Input file was not found. Check the path and try again."
+    except PermissionError:
+        return None, "Input file cannot be read. Check file permissions and try again."
+    except (OSError, CsvError, UnicodeError, TypeError, ValueError):
+        return None, "Input file could not be read as a valid UTF-8 CSV. Check the file and try again."
 
     total_records = len(records)
     valid_records = []
@@ -120,7 +122,7 @@ def analyze_csv(csv_path):
 
     # Validate all records
     for record in records:
-        is_valid, primary_error, all_errors = validate_record(record)
+        is_valid, primary_error, _all_errors = validate_record(record)
         if is_valid:
             valid_records.append(record)
         else:
@@ -331,8 +333,8 @@ def export_to_csv(metrics, output_file='results.csv'):
             writer.writerows(rows)
         print(f"✓ Results exported to {output_file}")
         return True
-    except Exception as e:
-        print(f"✗ Error exporting to CSV: {str(e)}")
+    except (OSError, CsvError, UnicodeError) as error:
+        print(f"✗ Could not write results CSV: {error}", file=sys.stderr)
         return False
 
 
@@ -350,7 +352,7 @@ def main():
     metrics, error = analyze_csv(csv_path)
 
     if error:
-        print(f"Error: {error}")
+        print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)
 
     # Print results
@@ -358,9 +360,14 @@ def main():
 
     # Ask for export
     while True:
-        response = input("Export results to CSV? [y / n]: ").strip().lower()
+        try:
+            response = input("Export results to CSV? [y / n]: ").strip().lower()
+        except EOFError:
+            print("Input ended before a choice was made. Run the script in an interactive terminal.", file=sys.stderr)
+            sys.exit(1)
         if response in ['y', 'yes']:
-            export_to_csv(metrics)
+            if not export_to_csv(metrics):
+                sys.exit(1)
             break
         elif response in ['n', 'no']:
             print("Skipped export.")

@@ -13,7 +13,6 @@ export function formatExperience(years: number): string {
 }
 
 export function getErrorMessage(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : "Something went wrong. Please try again.";
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return "Something went wrong. Please try again or return to the talent pipeline.";
 }

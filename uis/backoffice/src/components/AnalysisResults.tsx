@@ -1,4 +1,3 @@
-import React from 'react'
 import { AnalysisMetrics } from './IncidentAnalyzer'
 import MetricsCard from './MetricsCard'
 import InvalidRecordsBreakdown from './InvalidRecordsBreakdown'
@@ -7,15 +6,16 @@ import './AnalysisResults.css'
 interface AnalysisResultsProps {
   metrics: AnalysisMetrics
   onExport: () => void
+  exporting: boolean
 }
 
-export default function AnalysisResults({ metrics, onExport }: AnalysisResultsProps) {
+export default function AnalysisResults({ metrics, onExport, exporting }: AnalysisResultsProps) {
   return (
     <div className="analysis-results">
       <div className="results-header">
         <h2>Analysis Complete ✓</h2>
-        <button className="export-button" onClick={onExport}>
-          📥 Download Results CSV
+        <button className="export-button" onClick={onExport} disabled={exporting}>
+          {exporting ? 'Preparing download…' : '📥 Download Results CSV'}
         </button>
       </div>
 

@@ -115,23 +115,12 @@ export async function authRequest<T>(
 }
 
 function readErrorMessage(body: unknown, status: number): string {
-  if (typeof body === "object" && body !== null && "detail" in body) {
-    const detail = body.detail;
-    if (typeof detail === "string") return detail;
-    if (Array.isArray(detail)) {
-      return detail
-        .map((item) =>
-          typeof item === "object" && item !== null && "msg" in item && typeof item.msg === "string"
-            ? item.msg
-            : null,
-        )
-        .filter((message): message is string => message !== null)
-        .join(" ");
-    }
-  }
+  if (status === 401 || status === 403) return "Your email or password could not be verified. Check your details and try again.";
+  if (status === 409) return "This email address is already registered. Sign in or use a different email.";
+  if (status === 422) return "Some account details are missing or invalid. Review them and try again.";
   return status >= 500
     ? "The authentication service is having trouble. Please try again shortly."
-    : `The request could not be completed (HTTP ${status}).`;
+    : "We could not complete that request. Please review your details and try again.";
 }
 
 export function getFieldErrors(error: unknown): Record<string, string> {

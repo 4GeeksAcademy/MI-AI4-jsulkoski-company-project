@@ -17,6 +17,8 @@ export default function Home() {
   const [talentAppUrl, setTalentAppUrl] = useState("http://localhost:3000");
 
   useEffect(() => {
+    // Resolve the browser's forwarded dev-port host only after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTalentAppUrl(process.env.NEXT_PUBLIC_TALENT_URL ?? talentUrl(window.location.host));
   }, []);
 

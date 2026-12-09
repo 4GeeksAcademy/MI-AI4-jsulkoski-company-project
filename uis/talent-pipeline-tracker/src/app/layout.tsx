@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import WorkspaceNav from "@/components/workspace-nav";
 import { Suspense } from "react";
 import AuthGuard from "@/components/auth-guard";
 import "./globals.css";

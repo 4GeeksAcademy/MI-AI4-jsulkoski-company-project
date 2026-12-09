@@ -4,7 +4,6 @@ CSV data generator - creates incidents-nexova.csv from embedded data.
 This avoids storing the CSV file directly while still allowing script testing.
 """
 
-import csv
 import sys
 
 # CSV data embedded to bypass file storage issues
@@ -117,10 +116,11 @@ def generate_csv(output_file='incidents-nexova.csv'):
             f.write(CSV_DATA)
         print(f"✓ Generated {output_file}")
         return True
-    except Exception as e:
-        print(f"✗ Error: {e}")
+    except (OSError, UnicodeError) as error:
+        print(f"✗ Could not write CSV file: {error}", file=sys.stderr)
         return False
 
 if __name__ == '__main__':
     output = sys.argv[1] if len(sys.argv) > 1 else 'incidents-nexova.csv'
-    generate_csv(output)
+    if not generate_csv(output):
+        sys.exit(1)

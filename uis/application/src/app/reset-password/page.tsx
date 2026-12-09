@@ -33,12 +33,11 @@ export default function ResetPasswordPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, new_password: newPassword }),
       });
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "This reset link is invalid or expired.");
+      if (!response.ok) throw new Error("This reset link is invalid or expired. Request a new link and try again.");
       setSuccess(true);
       formElement.reset();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to reset the password.");
+    } catch {
+      setError("We could not reset your password. Request a new link or try again shortly.");
     } finally {
       setBusy(false);
     }

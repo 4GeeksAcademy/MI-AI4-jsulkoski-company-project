@@ -1,4 +1,3 @@
-import React from 'react'
 import './MetricsCard.css'
 
 interface MetricsCardProps {

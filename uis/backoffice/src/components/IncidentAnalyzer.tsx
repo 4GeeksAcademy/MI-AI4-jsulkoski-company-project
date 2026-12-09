@@ -18,16 +18,23 @@ export interface AnalysisMetrics {
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
+function friendlyError() {
+  return 'We could not complete this request. Check the file or your connection, then try again.'
+}
+
 function IncidentAnalyzerContent() {
   const { request } = useSession()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [metrics, setMetrics] = useState<AnalysisMetrics | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const [feedback, setFeedback] = useState<string | null>(null)
 
   const handleFileUpload = async (file: File) => {
     setLoading(true)
     setError(null)
     setMetrics(null)
+    setFeedback(null)
 
     try {
       const formData = new FormData()
@@ -39,26 +46,28 @@ function IncidentAnalyzerContent() {
       })
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.detail || 'Failed to analyze file')
+        throw new Error(friendlyError())
       }
 
       const data = await response.json()
       setMetrics(data as AnalysisMetrics)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      setFeedback('Your incident report is ready.')
+    } catch {
+      setError(friendlyError())
     } finally {
       setLoading(false)
     }
   }
 
   const handleExport = async () => {
+    setExporting(true)
+    setError(null)
+    setFeedback(null)
     try {
       const response = await request(`${API_URL}/api/incidents/results/export`)
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.detail || 'Failed to export results')
+        throw new Error(friendlyError())
       }
 
       const blob = await response.blob()
@@ -70,8 +79,11 @@ function IncidentAnalyzerContent() {
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to export results')
+      setFeedback('Your results download has started.')
+    } catch {
+      setError(friendlyError())
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -91,9 +103,12 @@ function IncidentAnalyzerContent() {
             <div className="error-content">
               <p className="error-title">Error</p>
               <p className="error-text">{error}</p>
+              <button type="button" onClick={() => setError(null)}>Dismiss and try again</button>
             </div>
           </div>
         )}
+
+        {feedback && <p role="status">{feedback}</p>}
 
         {loading && (
           <div className="loading-container">
@@ -103,7 +118,7 @@ function IncidentAnalyzerContent() {
         )}
 
         {metrics && (
-          <AnalysisResults metrics={metrics} onExport={handleExport} />
+          <AnalysisResults metrics={metrics} onExport={handleExport} exporting={exporting} />
         )}
       </main>
     </div>
