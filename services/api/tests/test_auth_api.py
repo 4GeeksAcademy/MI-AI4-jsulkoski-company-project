@@ -49,6 +49,26 @@ def test_login_rejects_wrong_password(client):
     assert login(client, password="wrong-password").status_code == 401
 
 
+def test_change_password_enforces_bcrypt_utf8_byte_limit(client):
+    user = register(client).json()
+    token = login(client).json()["access_token"]
+    headers = auth(token)
+
+    password_at_limit = "é" * 36  # 72 UTF-8 bytes
+    password_over_limit = "é" * 37  # 74 UTF-8 bytes
+    changed = client.put(
+        f"/users/{user['id']}", headers=headers, json={"password": password_at_limit}
+    )
+    assert changed.status_code == 200
+
+    rejected = client.put(
+        f"/users/{user['id']}", headers=headers, json={"password": password_over_limit}
+    )
+    assert rejected.status_code == 422
+    assert login(client, password=password_at_limit).status_code == 200
+    assert login(client, password=password_over_limit).status_code == 401
+
+
 def test_non_admin_cannot_change_role_or_delete_another_user(client):
     first = register(client).json()
     token = login(client).json()["access_token"]
