@@ -5,9 +5,10 @@ os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
 os.environ.setdefault("DATABASE_PATH", ":memory:")
 
 import pytest
+from fastapi.testclient import TestClient
+
 from api.database import get_database, reset_database
 from api.main import app
-from fastapi.testclient import TestClient
 
 
 @pytest.fixture
@@ -17,7 +18,9 @@ def client(tmp_path, monkeypatch):
 
     from api import inventory_models  # noqa: F401
     from api.inventory_database import get_db
+    from api.suppliers import database as supplier_database
 
+    monkeypatch.setattr(supplier_database, "DATABASE_PATH", tmp_path / "suppliers.json")
     database = reset_database(str(tmp_path / "auth.json"))
     inventory_engine = create_engine(
         "sqlite://",

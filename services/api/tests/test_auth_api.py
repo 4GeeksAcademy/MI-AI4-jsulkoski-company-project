@@ -1,7 +1,8 @@
 from datetime import UTC, datetime, timedelta
 
-from api.config import get_settings
 from jose import jwt
+
+from api.config import get_settings
 
 
 def register(client, email="person@example.com", password="safe-password-123", **extra):

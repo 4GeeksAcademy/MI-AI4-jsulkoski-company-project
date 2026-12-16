@@ -29,6 +29,10 @@ export default function Home() {
         <div><h1>People &amp; Operations</h1><p>Your shared workspace for Nexova&apos;s internal operational tools.</p></div>
       </header>
       <section className="module-grid" aria-label="Back-office modules">
+        <Link className="module-card" href="/backoffice/inventory/products">
+          <span className="module-icon">▣</span><span className="module-status">Available here</span>
+          <h2>Inventory management</h2><p>Track Nexova assets and stock, record asset entries and exits, and review order history.</p><span className="module-link">Open inventory <span aria-hidden="true">→</span></span>
+        </Link>
         <Link className="module-card" href="/suppliers">
           <span className="module-icon">◇</span><span className="module-status">Available here</span>
           <h2>Supplier directory</h2><p>Manage partners, supplier categories, rates, and renewals.</p><span className="module-link">Open directory <span aria-hidden="true">→</span></span>

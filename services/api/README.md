@@ -1,6 +1,9 @@
 # Nexova FastAPI backend
 
-One API serves authentication, users/profiles, suppliers, and incident analysis.
+One API serves authentication, users/profiles, suppliers, incident analysis, and
+inventory management. Authentication/users/profiles and suppliers remain in
+separate TinyDB files; Nexova inventory is persisted separately with SQLModel in
+Supabase PostgreSQL. No user records are copied to Supabase.
 The original submission READMEs are archived in `docs/integration/submissions/`.
 
 ## Setup
@@ -10,6 +13,7 @@ Python 3.12+ and uv:
 ```sh
 cd services/api
 # Copy .env.example to .env and replace SECRET_KEY with a random secret.
+# Add DATABASE_URL=<Supabase PostgreSQL connection URI> for inventory.
 uv sync --locked
 uv run seed
 uv run uvicorn api.main:app --reload
@@ -82,6 +86,14 @@ remain public for exploration and infrastructure probes; they contain no stored 
 - `GET /api/incidents/results/export`: download the caller's latest result as CSV.
 - `/health`, `/`, `/system/status`, `/system/identity`, `/api/health`: authenticated
   health/identity routes. `/api/health` reports whether the caller has a cached analysis.
+- `/inventory/products`: list/create inventory assets; GET responses include
+  computed `current_stock` (entries minus exits), which is never persisted.
+- `/inventory/products/{id}`: read one asset and its computed stock.
+- `/inventory/orders/inbound` and `/inventory/orders/outbound`: record receipts,
+  allocations, or consumption. Outbound orders are rejected with HTTP 400 if they
+  exceed stock; allocations require `assigned_to`, while consumption requires null.
+- `/inventory/orders`: list inbound and outbound history with the related asset,
+  SKU, and TinyDB user UUID. All inventory routes require a valid bearer token.
 
 ## Persistence and configuration
 
@@ -102,5 +114,11 @@ Configure `SECRET_KEY` (at least 32 random characters), `ACCESS_TOKEN_EXPIRE_MIN
 wins. `CORS_ORIGINS` is a comma-separated allowlist. Do not use one database file for
 both auth and supplier data. See `docs/integration/reconciliation.md` for validation
 results, retained contracts and known limitations.
+
+`DATABASE_URL` is optional for the rest of the API but required to use inventory
+endpoints. On startup, configured inventory storage creates the SQLModel tables and
+inserts the six briefing assets plus initial entry/exit history if those tables are
+empty. Keep the URL private and never commit `.env` files. Inventory tests override
+the database dependency with isolated in-memory SQLite and do not connect to Supabase.
 
 Password recovery emails link to `RESET_PASSWORD_URL` (default `http://127.0.0.1:3002/reset-password`), the reset form hosted by the integrated back office. Set this variable to the public HTTPS URL of the back-office `/reset-password` route in deployed environments.
