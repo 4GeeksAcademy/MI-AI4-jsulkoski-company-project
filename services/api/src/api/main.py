@@ -8,7 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.incidents.router import router as incidents_router
-from api.routers import applications, auth, profiles, system, users
+from api.inventory_database import get_engine, initialize_inventory_database
+from api.routers import applications, auth, inventory, profiles, system, users
 from api.security import get_current_user
 from api.suppliers.router import router as suppliers_router
 from api.suppliers.seed import seed
@@ -20,12 +21,14 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     try:
         seed()
+        initialize_inventory_database()
     except Exception:
-        logger.exception("Supplier data initialization failed")
+        logger.exception("Application data initialization failed")
         raise
     app.state.incident_results = OrderedDict()
     yield
     app.state.incident_results.clear()
+    get_engine().dispose()
 
 app = FastAPI(title="Nexova API", version="0.1.0", lifespan=lifespan)
 
@@ -61,6 +64,7 @@ app.include_router(profiles.router)
 app.include_router(system.router)
 app.include_router(suppliers_router, dependencies=[Depends(get_current_user)])
 app.include_router(incidents_router)
+app.include_router(inventory.router)
 
 
 @app.get("/health", tags=["system"])

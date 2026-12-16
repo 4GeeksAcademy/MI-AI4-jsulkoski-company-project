@@ -10,6 +10,7 @@ REPOSITORY_DIRECTORY = API_DIRECTORY.parents[1]
 
 class Settings(BaseSettings):
     secret_key: SecretStr
+    database_url: SecretStr | None = None
     access_token_expire_minutes: int = 30
     algorithm: str = "HS256"
     database_path: str = "data/auth.json"
