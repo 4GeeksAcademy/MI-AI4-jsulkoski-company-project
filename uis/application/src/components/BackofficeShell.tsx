@@ -19,6 +19,7 @@ function appUrl(port: number, override: string | undefined, currentHost: string)
 
 const navigation = [
   { label: "Overview", href: "/", icon: "▦" },
+  { label: "Inventory", href: "/backoffice/inventory/products", icon: "▣" },
   { label: "Supplier directory", href: "/suppliers", icon: "◇" },
   { label: "Talent pipeline", href: "http://localhost:3000", icon: "♙", external: true },
   { label: "Incident analysis", href: "/incidents", icon: "▤" },
@@ -41,6 +42,8 @@ export default function BackofficeShell({ children }: { children: ReactNode }) {
   });
   const currentPage = pathname === "/suppliers" || pathname.startsWith("/suppliers/")
     ? "Supplier directory"
+    : pathname === "/inventory" || pathname.startsWith("/inventory/") || pathname === "/backoffice/inventory" || pathname.startsWith("/backoffice/inventory/")
+      ? "Inventory management"
     : pathname === "/incidents" || pathname.startsWith("/incidents/")
       ? "Incident analysis"
       : "Overview";

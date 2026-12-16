@@ -21,41 +21,41 @@
   seeds when a database URL is configured.
 - Added SQLModel and psycopg2-binary dependencies and refreshed `services/api/uv.lock`.
 - Added in-memory SQLite test fixture isolation and inventory endpoint tests. Validation
-    passed: `uv run pytest` (66 tests), Ruff on changed backend files, `uv lock --check`,
-    and `git diff --check`. The tests do not use or contact Supabase. No live Supabase
-    connection has been attempted. Keep the root `.env` secret and preserve the pre-existing
-    `.vscode/settings.json` change.
+  passed: `uv run pytest` (66 tests), Ruff on changed backend files, `uv lock --check`,
+  and `git diff --check`. The tests do not use or contact Supabase. No live Supabase
+  connection has been attempted. Keep the root `.env` secret and preserve the pre-existing
+  `.vscode/settings.json` change.
 - Final review confirmed only the intended inventory/backend documentation files,
-    the already-modified root briefing, and the pre-existing `.vscode/settings.json`
-    change appear in `git status`. No `.env` file is tracked or added. Live Supabase
-    connectivity remains unverified.
+  the already-modified root briefing, and the pre-existing `.vscode/settings.json`
+  change appear in `git status`. No `.env` file is tracked or added. Live Supabase
+  connectivity remains unverified.
 
 ## Inventory implementation audit — 2026-12-16
 
 - Re-read the milestone brief and audited the current inventory models, schemas,
-    router, database setup, seed data, app lifespan, auth dependency, and tests.
+  router, database setup, seed data, app lifespan, auth dependency, and tests.
 - Confirmed the requested Asset/AssetEntry/AssetExit fields and foreign keys,
-    no stored current_stock or Supabase user table, separate Pydantic schemas,
-    authenticated `/inventory` routes, TinyDB user UUID assignment, aggregate-based
-    stock calculations, exact overdraw rejection, and bounded-query order/product
-    listing (no per-order/product N+1 lookup).
+  no stored current_stock or Supabase user table, separate Pydantic schemas,
+  authenticated `/inventory` routes, TinyDB user UUID assignment, aggregate-based
+  stock calculations, exact overdraw rejection, and bounded-query order/product
+  listing (no per-order/product N+1 lookup).
 - Re-ran validation: API tests 66 passed; Ruff passed; `uv lock --check` and
-    `git diff --check` passed; editor diagnostics found no errors in audited Python
-    files. `.env` is ignored by the repository and was not added to Git.
+  `git diff --check` passed; editor diagnostics found no errors in audited Python
+  files. `.env` is ignored by the repository and was not added to Git.
 - Initial connection attempts used a URI for a different project. After the user
-    supplied the intended project's public reference and updated the saved root
-    `.env`, the read-only PostgreSQL `SELECT 1` succeeded. Credentials and URI were
-    not printed or added to Git.
+  supplied the intended project's public reference and updated the saved root
+  `.env`, the read-only PostgreSQL `SELECT 1` succeeded. Credentials and URI were
+  not printed or added to Git.
 - Initialized the confirmed empty target with the three SQLModel tables and brief
-    seed (6 assets, 4 entries, 3 exits). A second seed run inserted 0 rows.
+  seed (6 assets, 4 entries, 3 exits). A second seed run inserted 0 rows.
 - Live PostgreSQL queries confirmed net stock: NXV-IT-001=13, NXV-IT-002=7,
-    NXV-PER-001=17, remaining seeded assets=0. All seven orders have `user_uuid`.
-    PostgreSQL rejected an invalid AssetEntry foreign key; the test transaction was
-    rolled back and seed counts remained unchanged.
+  NXV-PER-001=17, remaining seeded assets=0. All seven orders have `user_uuid`.
+  PostgreSQL rejected an invalid AssetEntry foreign key; the test transaction was
+  rolled back and seed counts remained unchanged.
 - Live FastAPI GET products/orders returned 200 with 6 products and 7 movements.
-    A deliberately excessive outbound request returned 400 and did not add an exit.
-    No successful test order was persisted; only the intended schema and seed data
-    remain in the new project.
+  A deliberately excessive outbound request returned 400 and did not add an exit.
+  No successful test order was persisted; only the intended schema and seed data
+  remain in the new project.
 
 ## Current state
 
