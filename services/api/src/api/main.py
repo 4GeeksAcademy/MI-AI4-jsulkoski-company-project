@@ -1,10 +1,23 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.routers import applications, auth, profiles, system, users
+from api.inventory_database import get_engine, initialize_inventory_database
+from api.routers import applications, auth, inventory, profiles, system, users
 from api.security import get_current_user
 
-app = FastAPI(title="Nexova API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    initialize_inventory_database()
+    try:
+        yield
+    finally:
+        get_engine().dispose()
+
+
+app = FastAPI(title="Nexova API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -27,3 +40,6 @@ app.include_router(system.router)
 @app.get("/health", tags=["system"])
 def health(current_user: dict = Depends(get_current_user)) -> dict[str, str]:
     return {"status": "ok", "user_uuid": current_user["id"]}
+
+
+app.include_router(inventory.router)

@@ -12,10 +12,33 @@ from api.main import app
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
+    from sqlalchemy.pool import StaticPool
+    from sqlmodel import SQLModel, create_engine
+
+    from api import inventory_models  # noqa: F401
+    from api.inventory_database import get_db
+
     database = reset_database(str(tmp_path / "auth.json"))
+    inventory_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(inventory_engine)
+
+    def override_inventory_db():
+        from sqlmodel import Session
+
+        with Session(inventory_engine) as session:
+            yield session
+
     app.dependency_overrides[get_database] = lambda: database
+    app.dependency_overrides[get_db] = override_inventory_db
+    monkeypatch.setattr("api.main.initialize_inventory_database", lambda: None)
+    monkeypatch.setattr("api.main.get_engine", lambda: inventory_engine)
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
     database.close()
+    inventory_engine.dispose()

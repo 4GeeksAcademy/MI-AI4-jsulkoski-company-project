@@ -33,6 +33,12 @@ Open `http://127.0.0.1:8000/docs` to explore the API. Register with `POST /users
 
 The current `services/api` source does not define supplier or incident routes. When those business routers are added, put `Depends(get_current_user)` on the router itself (or on each route) so they require the same bearer token. Public entry points such as `POST /users`, login/password-recovery routes, and `POST /applications` remain unauthenticated by design.
 
+## Inventory milestone (Nexova)
+
+Inventory extends this same FastAPI service and keeps its two persistence responsibilities separate: TinyDB continues to store users/authentication, while SQLModel stores assets and their inbound/outbound history in Supabase PostgreSQL. Set `DATABASE_URL` to the PostgreSQL URI from your Supabase project's **Connect** screen; inventory routes return 503 when it is not configured. Startup creates the SQLModel tables and inserts the six briefing assets plus initial movement history. `.env` remains local-only and is ignored by Git.
+
+The authenticated `/inventory` router exposes product listing/creation/detail and inbound/outbound/order history. Product stock is calculated from movement sums, not stored. Outbound orders cannot exceed stock; each order records the authenticated TinyDB user ID in `user_uuid`. See the root `BRIEFING.md` for the Nexova entity fields and seed requirements. Tests use isolated in-memory SQLite and do not connect to Supabase.
+
 Passwords are bcrypt hashes using `from passlib.hash import bcrypt` from the requested libpass compatibility package; plain-text passwords are never persisted or returned.
 
 ### Password recovery safeguards
