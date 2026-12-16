@@ -26,9 +26,12 @@ async def lifespan(app: FastAPI):
         logger.exception("Application data initialization failed")
         raise
     app.state.incident_results = OrderedDict()
-    yield
-    app.state.incident_results.clear()
-    get_engine().dispose()
+    try:
+        yield
+    finally:
+        app.state.incident_results.clear()
+        get_engine().dispose()
+
 
 app = FastAPI(title="Nexova API", version="0.1.0", lifespan=lifespan)
 
@@ -36,7 +39,10 @@ app = FastAPI(title="Nexova API", version="0.1.0", lifespan=lifespan)
 @app.exception_handler(Exception)
 async def unexpected_error_handler(_request, _exc: Exception) -> JSONResponse:
     logger.exception("Unhandled API error")
-    return JSONResponse(status_code=500, content={"detail": "An unexpected error occurred. Please try again or contact support."})
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An unexpected error occurred. Please try again or contact support."},
+    )
 
 
 @app.exception_handler(RequestValidationError)
@@ -45,6 +51,8 @@ async def request_validation_error_handler(_request: Request, _exc: RequestValid
         status_code=422,
         content={"detail": "Some submitted information is missing or invalid. Review the fields and try again."},
     )
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
