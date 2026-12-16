@@ -3,7 +3,8 @@ import html
 import logging
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from httpx import HTTPError
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from api.config import get_settings
@@ -61,8 +62,8 @@ async def submit_application(
             referral_source=referral_source,
             comments=comments,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=422, detail="Application fields are invalid") from exc
+    except ValidationError:
+        raise HTTPException(status_code=422, detail="Application fields are missing or invalid") from None
 
     filename = cv_upload.filename or ""
     extension = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
@@ -98,12 +99,12 @@ async def submit_application(
                 ],
             },
         )
-    except Exception as exc:
-        logger.exception("Resend application delivery failed")
-        raise HTTPException(status_code=502, detail="Could not deliver application email") from exc
+    except (HTTPError, OSError, TimeoutError):
+        logger.error("Resend application delivery failed")
+        raise HTTPException(status_code=502, detail="Could not deliver application email") from None
 
     if getattr(result, "error", None):
-        logger.error("Resend rejected application email: %s", result.error)
+        logger.error("Resend rejected application email")
         raise HTTPException(status_code=502, detail="Could not deliver application email")
 
     return {"status": "accepted"}

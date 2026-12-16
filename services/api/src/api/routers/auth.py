@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
+from httpx import HTTPError
 from jose import JWTError, jwt
 from starlette.concurrency import run_in_threadpool
 
@@ -140,8 +141,8 @@ async def forgot_password(
                 )
                 if getattr(result, "error", None):
                     logger.error("Resend rejected password reset email")
-            except Exception:
-                logger.exception("Could not send password reset email")
+            except (HTTPError, OSError, TimeoutError):
+                logger.error("Could not send password reset email")
         else:
             logger.error("Password reset requested but RESEND_API_KEY is not configured")
     return {"message": "If that address is registered, you'll receive a reset link shortly."}

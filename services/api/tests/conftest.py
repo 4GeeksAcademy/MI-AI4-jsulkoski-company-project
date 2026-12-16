@@ -5,10 +5,9 @@ os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
 os.environ.setdefault("DATABASE_PATH", ":memory:")
 
 import pytest
-from fastapi.testclient import TestClient
-
 from api.database import get_database, reset_database
 from api.main import app
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture

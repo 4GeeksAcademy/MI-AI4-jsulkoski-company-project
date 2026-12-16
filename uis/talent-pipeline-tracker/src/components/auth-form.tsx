@@ -87,6 +87,7 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
           <Field id="password" label="Password" type="password" required error={fieldErrors.password} autoComplete={isRegister ? "new-password" : "current-password"} />
           {isRegister && <Field id="confirm_password" label="Confirm password" type="password" required error={fieldErrors.confirm_password} autoComplete="new-password" />}
         </div>
+        {!isRegister && <p className="auth-recovery-link"><Link href="/forgot-password">Forgot your password?</Link></p>}
         {fieldErrors.__form && <p className="form-error" role="alert">{fieldErrors.__form}</p>}
         <div className="form-actions">
           <button className="button button-primary" type="submit" disabled={busy}>

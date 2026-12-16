@@ -1,0 +1,101 @@
+ticket_id,date,client_company,category,description,agent_id,status,customer_email,satisfaction_score
+NXV-000030,2026-11-02,DataDriven Co,BILLING,Sample issue description for BILLING - 9725,AGT-04,OPEN,customer381@example.com,
+NXV-000017,2026-11-29,ShopHub Ltd,TECHNICAL,Sample issue description for TECHNICAL - 6829,AGT-10,OPEN,customer565@example.com,
+NXV-000047,2026-12-01,DevTools Inc,ACCESS,Sample issue description for ACCESS - 8207,AGT-08,OPEN,customer226@example.com,
+NXV-000054,2026-11-20,DataDriven Co,ACCESS,Sample issue description for ACCESS - 8394,AGT-13,CLOSED,customer96@example.com,5
+NXV-000082,2026-11-20,TechCorp Inc,HR_QUERY,Sample issue description for HR_QUERY - 2511,AGT-09,OPEN,customer271@example.com,
+NXV-000020,2026-11-04,CloudSystems,TECHNICAL,Sample issue description for TECHNICAL - 9985,AGT-07,CLOSED,customer265@example.com,4
+NXV-000029,2026-11-04,DataDriven Co,BILLING,Sample issue description for BILLING - 4693,AGT-03,CLOSED,customer607@example.com,2
+NXV-000094,2026-11-25,PaymentGateway,COMPLAINT,Sample issue description for COMPLAINT - 8569,AGT-10,CLOSED,customer828@example.com,4
+NXV-000019,2026-11-28,CloudSystems,TECHNICAL,Sample issue description for TECHNICAL - 779,AGT-01,OPEN,customer88@example.com,
+NXV-000031,2026-11-13,DataVault,BILLING,Sample issue description for BILLING - 1162,AGT-05,DISCARDED,customer969@example.com,
+NXV-000045,2026-11-18,ShopHub Ltd,BILLING,Sample issue description for BILLING - 3979,AGT-17,OPEN,customer416@example.com,
+NXV-000070,2026-11-07,FinanceFlow,HR_QUERY,Sample issue description for HR_QUERY - 254,AGT-09,DISCARDED,customer38@example.com,
+NXV-000079,2026-11-21,FinanceFlow,HR_QUERY,Sample issue description for HR_QUERY - 943,AGT-03,OPEN,customer598@example.com,
+NXV-000016,2026-11-23,ShopHub Ltd,TECHNICAL,Sample issue description for TECHNICAL - 5666,AGT-10,CLOSED,customer515@example.com,3
+NXV-000088,2026-11-23,SecurityPlus,COMPLAINT,Sample issue description for COMPLAINT - 573,AGT-20,CLOSED,customer850@example.com,4
+NXV-000010,2026-11-21,DevTools Inc,TECHNICAL,Sample issue description for TECHNICAL - 2842,AGT-02,CLOSED,customer934@example.com,5
+NXV-000013,2026-11-14,RetailChain LLC,TECHNICAL,Sample issue description for TECHNICAL - 8629,AGT-05,CLOSED,customer612@example.com,1
+NXV-000043,2026-11-19,FinanceFlow,BILLING,Sample issue description for BILLING - 2099,AGT-09,OPEN,customer975@example.com,
+NXV-000081,2026-11-23,PaymentGateway,HR_QUERY,Sample issue description for HR_QUERY - 4862,AGT-04,OPEN,customer515@example.com,
+NXV-000060,2026-11-02,DevTools Inc,ACCESS,Sample issue description for ACCESS - 7068,AGT-04,CLOSED,customer520@example.com,3
+NXV-000069,2026-11-01,ShopHub Ltd,HR_QUERY,Sample issue description for HR_QUERY - 8870,AGT-20,CLOSED,customer396@example.com,3
+NXV-000074,2026-11-20,PaymentGateway,HR_QUERY,Sample issue description for HR_QUERY - 6021,AGT-14,CLOSED,customer119@example.com,5
+NXV-000033,2026-11-11,DevTools Inc,BILLING,Sample issue description for BILLING - 2250,AGT-01,DISCARDED,customer915@example.com,
+NXV-000040,2026-11-06,SecureBank,BILLING,Sample issue description for BILLING - 4234,AGT-19,CLOSED,customer251@example.com,5
+NXV-000036,2026-11-01,APIServices,BILLING,Sample issue description for BILLING - 9150,AGT-10,OPEN,customer973@example.com,
+NXV-000035,2026-11-24,PaymentGateway,BILLING,Sample issue description for BILLING - 8150,AGT-01,DISCARDED,customer547@example.com,
+NXV-000006,2026-11-25,SecureBank,TECHNICAL,Sample issue description for TECHNICAL - 8351,AGT-14,OPEN,customer764@example.com,
+NXV-000063,2026-11-05,APIServices,ACCESS,Sample issue description for ACCESS - 4618,AGT-09,CLOSED,customer857@example.com,3
+NXV-000059,2026-11-27,DevTools Inc,ACCESS,Sample issue description for ACCESS - 6193,AGT-10,OPEN,customer331@example.com,
+NXV-000056,2026-11-19,PaymentGateway,ACCESS,Sample issue description for ACCESS - 6649,AGT-08,CLOSED,customer106@example.com,3
+NXV-000091,2026-11-11,RetailChain LLC,COMPLAINT,Sample issue description for COMPLAINT - 2699,AGT-11,CLOSED,customer311@example.com,4
+NXV-000092,2026-11-17,RetailChain LLC,COMPLAINT,Sample issue description for COMPLAINT - 2486,AGT-01,OPEN,customer226@example.com,
+NXV-000087,2026-11-10,SecureBank,COMPLAINT,Sample issue description for COMPLAINT - 4979,AGT-13,DISCARDED,customer124@example.com,
+NXV-000021,2026-11-27,DataVault,TECHNICAL,Sample issue description for TECHNICAL - 3828,AGT-10,CLOSED,customer18@example.com,5
+NXV-000071,2026-11-21,DevTools Inc,HR_QUERY,Sample issue description for HR_QUERY - 3576,AGT-18,CLOSED,customer793@example.com,3
+NXV-000048,2026-11-26,SecureBank,ACCESS,Sample issue description for ACCESS - 4060,AGT-15,CLOSED,customer405@example.com,5
+NXV-000093,2026-11-17,FinanceFlow,COMPLAINT,Sample issue description for COMPLAINT - 4177,AGT-13,DISCARDED,customer286@example.com,
+NXV-000072,2026-11-16,FinanceFlow,HR_QUERY,Sample issue description for HR_QUERY - 2641,AGT-03,CLOSED,customer231@example.com,5
+NXV-000080,2026-11-07,DataDriven Co,HR_QUERY,Sample issue description for HR_QUERY - 7857,AGT-19,OPEN,customer705@example.com,
+NXV-000058,2026-11-22,APIServices,ACCESS,Sample issue description for ACCESS - 5205,AGT-19,CLOSED,customer880@example.com,5
+NXV-000044,2026-11-18,PaymentGateway,BILLING,Sample issue description for BILLING - 8110,AGT-16,CLOSED,customer689@example.com,5
+NXV-000001,2026-11-20,TechCorp Inc,TECHNICAL,Sample issue description for TECHNICAL - 6951,AGT-09,OPEN,customer684@example.com,
+NXV-000009,2026-11-24,CloudSystems,TECHNICAL,Sample issue description for TECHNICAL - 7004,AGT-01,CLOSED,customer707@example.com,1
+NXV-000023,2026-11-04,FinanceFlow,TECHNICAL,Sample issue description for TECHNICAL - 5103,AGT-09,OPEN,customer909@example.com,
+NXV-000050,2026-11-27,TechCorp Inc,ACCESS,Sample issue description for ACCESS - 6926,AGT-09,CLOSED,customer739@example.com,2
+NXV-000008,2026-11-05,SecurityPlus,TECHNICAL,Sample issue description for TECHNICAL - 7111,AGT-16,OPEN,customer787@example.com,
+NXV-000065,2026-11-30,DataVault,ACCESS,Sample issue description for ACCESS - 5745,AGT-12,DISCARDED,customer833@example.com,
+NXV-000078,2026-11-27,SecurityPlus,HR_QUERY,Sample issue description for HR_QUERY - 2113,AGT-18,CLOSED,customer759@example.com,4
+NXV-000068,2026-11-03,ShopHub Ltd,HR_QUERY,Sample issue description for HR_QUERY - 6348,AGT-08,DISCARDED,customer341@example.com,
+NXV-000005,2026-11-08,DataVault,TECHNICAL,Sample issue description for TECHNICAL - 6553,AGT-12,OPEN,customer85@example.com,
+NXV-000046,2026-11-08,TechCorp Inc,BILLING,Sample issue description for BILLING - 673,AGT-06,CLOSED,customer406@example.com,3
+NXV-000089,2026-11-26,FinanceFlow,COMPLAINT,Sample issue description for COMPLAINT - 8697,AGT-15,CLOSED,customer293@example.com,4
+NXV-000011,2026-12-01,CloudSystems,TECHNICAL,Sample issue description for TECHNICAL - 6306,AGT-12,CLOSED,customer477@example.com,5
+NXV-000049,2026-11-28,ShopHub Ltd,ACCESS,Sample issue description for ACCESS - 4426,AGT-17,DISCARDED,customer418@example.com,
+NXV-000057,2026-11-14,RetailChain LLC,ACCESS,Sample issue description for ACCESS - 5333,AGT-06,DISCARDED,customer380@example.com,
+NXV-000055,2026-11-04,FinanceFlow,ACCESS,Sample issue description for ACCESS - 5811,AGT-03,CLOSED,customer936@example.com,2
+NXV-000022,2026-11-11,DevTools Inc,TECHNICAL,Sample issue description for TECHNICAL - 2863,AGT-04,CLOSED,customer122@example.com,5
+NXV-000062,2026-11-23,DevTools Inc,ACCESS,Sample issue description for ACCESS - 7519,AGT-13,DISCARDED,customer732@example.com,
+NXV-000039,2026-11-13,DataVault,BILLING,Sample issue description for BILLING - 7560,AGT-19,OPEN,customer371@example.com,
+NXV-000096,2026-11-27,PaymentGateway,COMPLAINT,Sample issue description for COMPLAINT - 4922,AGT-18,OPEN,customer951@example.com,
+NXV-000100,2026-12-01,TestCorp3,ACCESS,Closed ticket without satisfaction score,AGT-08,CLOSED,test3@example.com,
+NXV-000073,2026-11-13,PaymentGateway,HR_QUERY,Sample issue description for HR_QUERY - 1093,AGT-11,CLOSED,customer322@example.com,4
+NXV-000026,2026-11-03,PaymentGateway,TECHNICAL,Sample issue description for TECHNICAL - 7473,AGT-03,CLOSED,customer639@example.com,2
+NXV-000076,2026-11-30,SecureBank,HR_QUERY,Sample issue description for HR_QUERY - 2079,AGT-08,CLOSED,customer949@example.com,4
+NXV-000014,2026-11-21,TechCorp Inc,TECHNICAL,Sample issue description for TECHNICAL - 8689,AGT-05,OPEN,customer236@example.com,
+NXV-000061,2026-12-01,ShopHub Ltd,ACCESS,Sample issue description for ACCESS - 2758,AGT-08,CLOSED,customer258@example.com,5
+NXV-000042,2026-11-13,DevTools Inc,BILLING,Sample issue description for BILLING - 1256,AGT-14,DISCARDED,customer789@example.com,
+NXV-000007,2026-11-01,CloudSystems,TECHNICAL,Sample issue description for TECHNICAL - 8344,AGT-08,OPEN,customer676@example.com,
+NXV-000097,2026-12-01,,TECHNICAL,Issue with missing company field,AGT-05,OPEN,test@example.com,
+NXV-000098,2026-12-01,TestCorp,INVALID_CATEGORY,Issue with invalid category field,AGT-06,OPEN,test2@example.com,
+NXV-000052,2026-11-23,SecureBank,ACCESS,Sample issue description for ACCESS - 768,AGT-01,OPEN,customer817@example.com,
+NXV-000075,2026-11-25,PaymentGateway,HR_QUERY,Sample issue description for HR_QUERY - 1062,AGT-13,CLOSED,customer563@example.com,5
+NXV-000064,2026-12-01,CloudSystems,ACCESS,Sample issue description for ACCESS - 1783,AGT-16,CLOSED,customer227@example.com,4
+NXV-000034,2026-11-01,FinanceFlow,BILLING,Sample issue description for BILLING - 2079,AGT-08,CLOSED,customer283@example.com,4
+NXV-000038,2026-11-29,APIServices,BILLING,Sample issue description for BILLING - 991,AGT-07,OPEN,customer831@example.com,
+NXV-000002,2026-11-11,PaymentGateway,TECHNICAL,Sample issue description for TECHNICAL - 3641,AGT-10,OPEN,customer748@example.com,
+NXV-000085,2026-11-29,FinanceFlow,COMPLAINT,Sample issue description for COMPLAINT - 9518,AGT-09,CLOSED,customer200@example.com,4
+NXV-000067,2026-11-02,SecureBank,ACCESS,Sample issue description for ACCESS - 8166,AGT-17,CLOSED,customer402@example.com,4
+NXV-000024,2026-11-15,RetailChain LLC,TECHNICAL,Sample issue description for TECHNICAL - 9977,AGT-02,OPEN,customer349@example.com,
+NXV-000027,2026-11-23,FinanceFlow,TECHNICAL,Sample issue description for TECHNICAL - 8386,AGT-20,CLOSED,customer10@example.com,3
+NXV-000004,2026-11-01,APIServices,TECHNICAL,Sample issue description for TECHNICAL - 5102,AGT-13,CLOSED,customer709@example.com,5
+NXV-000028,2026-11-26,FinanceFlow,TECHNICAL,Sample issue description for TECHNICAL - 6994,AGT-12,OPEN,customer486@example.com,
+NXV-000090,2026-11-03,CloudSystems,COMPLAINT,Sample issue description for COMPLAINT - 426,AGT-15,CLOSED,customer451@example.com,4
+NXV-000086,2026-11-06,DevTools Inc,COMPLAINT,Sample issue description for COMPLAINT - 508,AGT-14,OPEN,customer526@example.com,
+NXV-000037,2026-11-05,SecurityPlus,BILLING,Sample issue description for BILLING - 5047,AGT-06,OPEN,customer955@example.com,
+NXV-000083,2026-11-21,RetailChain LLC,HR_QUERY,Sample issue description for HR_QUERY - 839,AGT-14,CLOSED,customer87@example.com,4
+NXV-000015,2026-11-26,TechCorp Inc,TECHNICAL,Sample issue description for TECHNICAL - 6434,AGT-17,OPEN,customer424@example.com,
+NXV-000018,2026-11-13,FinanceFlow,TECHNICAL,Sample issue description for TECHNICAL - 1334,AGT-03,CLOSED,customer421@example.com,3
+NXV-000084,2026-11-25,DataVault,HR_QUERY,Sample issue description for HR_QUERY - 7844,AGT-04,OPEN,customer864@example.com,
+NXV-000077,2026-11-05,TechCorp Inc,HR_QUERY,Sample issue description for HR_QUERY - 1265,AGT-04,OPEN,customer847@example.com,
+NXV-000003,2026-11-22,APIServices,TECHNICAL,Sample issue description for TECHNICAL - 7977,AGT-17,CLOSED,customer973@example.com,3
+NXV-000041,2026-11-20,ShopHub Ltd,BILLING,Sample issue description for BILLING - 3565,AGT-11,CLOSED,customer499@example.com,4
+NXV-000095,2026-11-27,SecurityPlus,COMPLAINT,Sample issue description for COMPLAINT - 9043,AGT-20,CLOSED,customer73@example.com,4
+NXV-000053,2026-11-07,DevTools Inc,ACCESS,Sample issue description for ACCESS - 1724,AGT-02,CLOSED,customer168@example.com,4
+NXV-000032,2026-11-22,DataDriven Co,BILLING,Sample issue description for BILLING - 410,AGT-16,CLOSED,customer314@example.com,2
+NXV-000066,2026-11-22,ShopHub Ltd,ACCESS,Sample issue description for ACCESS - 4005,AGT-04,CLOSED,customer121@example.com,5
+NXV-000012,2026-11-16,PaymentGateway,TECHNICAL,Sample issue description for TECHNICAL - 1030,AGT-17,CLOSED,customer684@example.com,5
+NXV-000025,2026-11-09,ShopHub Ltd,TECHNICAL,Sample issue description for TECHNICAL - 6820,AGT-14,OPEN,customer903@example.com,
+NXV-000099,2026-12-01,TestCorp2,BILLING,Issue with invalid email field,AGT-07,OPEN,invalid-email-no-at-sign,
+NXV-000051,2026-11-23,ShopHub Ltd,ACCESS,Sample issue description for ACCESS - 4673,AGT-19,CLOSED,customer250@example.com,5

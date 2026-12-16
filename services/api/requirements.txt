@@ -1,0 +1,2 @@
+# Compatibility with the original setup script; pyproject.toml is authoritative.
+-e ./services/api

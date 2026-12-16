@@ -1,0 +1,56 @@
+.invalid-records-container {
+  background-color: #fff3cd;
+  border: 2px solid #ffc107;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+}
+
+.invalid-records-container h3 {
+  color: #856404;
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.2em;
+}
+
+.invalid-records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.invalid-record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  background-color: white;
+  border-radius: 8px;
+  border-left: 4px solid #ffc107;
+}
+
+.invalid-record-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.invalid-record-reason {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95em;
+}
+
+.invalid-record-desc {
+  font-size: 0.85em;
+  color: #666;
+}
+
+.invalid-record-count {
+  font-weight: 700;
+  color: #ffc107;
+  font-size: 1.3em;
+  min-width: 40px;
+  text-align: right;
+}

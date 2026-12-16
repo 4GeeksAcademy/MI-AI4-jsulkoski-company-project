@@ -69,30 +69,11 @@ async function request<T>(
 }
 
 function readErrorMessage(body: unknown, status: number): string {
-  if (
-    typeof body === "object" &&
-    body !== null &&
-    "detail" in body
-  ) {
-    const detail = body.detail;
-    if (typeof detail === "string") return detail;
-    if (Array.isArray(detail)) {
-      return detail
-        .map((item) =>
-          typeof item === "object" &&
-          item !== null &&
-          "msg" in item &&
-          typeof item.msg === "string"
-            ? item.msg
-            : null,
-        )
-        .filter((message): message is string => message !== null)
-        .join(" ");
-    }
-  }
   if (status === 404) return "This candidate or note could not be found.";
+  if (status === 401 || status === 403) return "Your session may have expired. Please sign in and try again.";
+  if (status === 422) return "Some information is missing or invalid. Review your entries and try again.";
   if (status >= 500) return "The server is having trouble. Please try again shortly.";
-  return `The request could not be completed (HTTP ${status}).`;
+  return "We could not complete that request. Check your information and try again.";
 }
 
 export async function getCandidates(
