@@ -1,9 +1,9 @@
 # Nexova FastAPI backend
 
-One API serves authentication, users/profiles, suppliers, incident analysis, and
-inventory management. Authentication/users/profiles and suppliers remain in
-separate TinyDB files; Nexova inventory is persisted separately with SQLModel in
-Supabase PostgreSQL. No user records are copied to Supabase.
+One API serves authentication, users/profiles, suppliers, incident analysis,
+centralized incident management, and inventory management. Authentication/users/profiles
+and suppliers remain in separate TinyDB files; incidents and inventory are persisted
+separately with SQLModel in Supabase PostgreSQL. No user records are copied to Supabase.
 The original submission READMEs are archived in `docs/integration/submissions/`.
 
 ## Setup
@@ -13,7 +13,7 @@ Python 3.12+ and uv:
 ```sh
 cd services/api
 # Copy .env.example to .env and replace SECRET_KEY with a random secret.
-# Add DATABASE_URL=<Supabase PostgreSQL connection URI> for inventory.
+# Add DATABASE_URL=<Supabase PostgreSQL connection URI> for incidents and inventory.
 uv sync --locked
 uv run seed
 uv run uvicorn api.main:app --reload
@@ -39,7 +39,7 @@ Open `http://127.0.0.1:8000/docs` to explore the API. Register with `POST /users
 - `GET /health`, `GET /system/status`, `GET /system/identity` — protected system endpoints.
 - `GET /profiles/me`, `PUT /profiles/me`, user-management routes other than `POST /users`, and `/auth/me` and `/auth/change-password` — protected by the same JWT dependency. Protected routers apply authentication at router level so new endpoints added to those routers are protected by default.
 
-The current `services/api` source does not define supplier or incident routes. When those business routers are added, put `Depends(get_current_user)` on the router itself (or on each route) so they require the same bearer token. Public entry points such as `POST /users`, login/password-recovery routes, and `POST /applications` remain unauthenticated by design.
+Supplier and incident-manager routers require the same bearer token as other internal business routes. Public entry points such as `POST /users`, login/password-recovery routes, and `POST /applications` remain unauthenticated by design.
 
 ## Inventory milestone (Nexova)
 
@@ -84,6 +84,7 @@ remain public for exploration and infrastructure probes; they contain no stored 
   updates at `/{id}/rate` and `/{id}/status`. Existing validation rules are retained.
 - `POST /api/incidents/analyze`: upload a UTF-8 CSV, maximum 5 MiB.
 - `GET /api/incidents/results/export`: download the caller's latest result as CSV.
+- `/api/incidents`: authenticated incident registration, filtered listing, detail, summary, and status lifecycle operations backed by SQLModel. `DATABASE_URL` is required; rows are shared across authorized users. Status transitions are open → in progress/discarded and in progress → resolved/discarded; resolved and discarded are final.
 - `/health`, `/`, `/system/status`, `/system/identity`, `/api/health`: authenticated
   health/identity routes. `/api/health` reports whether the caller has a cached analysis.
 - `/inventory/products`: list/create inventory assets; GET responses include
@@ -103,11 +104,20 @@ use a separate TinyDB file at `SUPPLIER_DB_PATH` (default the student's existing
 and the `seed` command insert only missing briefing supplier names. Tests isolate
 both databases in temporary directories and do not change the committed seed data.
 
-Incident metrics are held separately per user in memory, capped at 256 users.
+Incident-analysis metrics are held separately per user in memory, capped at 256 users.
 A restart or cache eviction clears results; use one API worker for this scaffold.
 No uploaded CSV or customer email is persisted by this cache. Durable multi-worker
 result storage is follow-up work. Auth and supplier TinyDB also assume a single
 process for this scaffold.
+
+Centralized incident records are durable SQLModel rows in the same configured
+`DATABASE_URL` database. The historical importer is safe to rerun because it keeps
+CSV ticket identifiers in a separate private idempotency ledger rather than on the
+incident records. Run `uv run python ../../scripts/seed_incidents.py` from
+`services/api` after configuring `DATABASE_URL`; use the optional CSV path to seed
+another validated file. Invalid rows are reported and skipped. The supplied CSV
+validates to 96 rows: 33 open, 51 resolved, and 12 discarded; category totals are
+49 technical failures, 35 process errors, and 12 client complaints.
 
 Configure `SECRET_KEY` (at least 32 random characters), `ACCESS_TOKEN_EXPIRE_MINUTES`,
 `ALGORITHM`, and `CORS_ORIGINS`. API/root .env files are supported; process environment

@@ -1,4 +1,32 @@
 # Error-handling audit (2026-12-09)
+# Error-handling audit (2026-12-09)
+
+# Centralized incident manager — 2026-12-19
+
+- Work is on the `centralized-incident-manager` branch; the root inventory brief
+  remains unchanged because inventory is a separate project.
+- Added a shared Python validation package used by both the historical CSV analyzer
+  and seed importer. Added SQLModel incident records, a private source-key ledger,
+  authenticated CRUD/filter/summary/status endpoints, and an idempotent CSV seed
+  script. Incident state is persisted alongside inventory via `DATABASE_URL`;
+  source ticket IDs are not stored on incident records.
+- Added a separate authenticated `/incident-manager` application route with incident
+  registration, branch-aware location control, summary breakdowns, status/origin/
+  branch filters, status lifecycle controls, retry/error states, and optimistic
+  update rollback. Existing `/incidents` CSV analysis remains separate.
+- Installed uv 0.14.0 and Node.js 24 LTS in the user-local environment to validate
+  both projects; frontend package dependencies were installed and `package-lock.json`
+  was generated. `services/api/uv.lock` was refreshed for the local shared package.
+- Validation on 2026-12-19: API tests 76 passed; Ruff passed on changed Python files
+  with `EXE001` excluded (both script files have shebangs but are non-executable, a
+  repository file-mode issue); application ESLint, TypeScript no-emit check, and
+  production build passed. The provided CSV yielded 96 valid rows (33 open, 51
+  resolved, 12 discarded; categories 49/35/12), which conflicts with the requested
+  status expectation of 27/56/13 while matching valid/category counts. Do not change
+  source data or status mapping to force the conflicting totals; confirm whether the
+  brief's status totals came from another CSV revision.
+- No live Supabase connection or seed was attempted. Tests use isolated SQLite.
+- Work remains uncommitted; no PR, merge, or deployment was requested or performed.
 
 - Created branch `feature/error-handling-audit` for this work.
 - Applied consistent, user-safe errors and recovery/pending feedback across candidate tracker, supplier workspace, incident-analysis UIs, and authentication/recovery pages.

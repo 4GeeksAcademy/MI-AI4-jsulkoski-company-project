@@ -45,8 +45,12 @@ export default function Home() {
           <span className="module-icon">▤</span><span className="module-status">Available here</span>
           <h2>Incident analysis</h2><p>Analyze support ticket data and export operational metrics.</p><span className="module-link">Open incident analysis <span aria-hidden="true">→</span></span>
         </Link>
+        <Link className="module-card" href="/incident-manager">
+          <span className="module-icon">▦</span><span className="module-status">Available here</span>
+          <h2>Incident manager</h2><p>Register operational incidents, track their status, and review organization-wide summaries.</p><span className="module-link">Open incident manager <span aria-hidden="true">→</span></span>
+        </Link>
       </section>
-      <p className="overview-note">Supplier management and incident analysis share this workspace and sign-in. The talent tracker remains a separate app for now.</p>
+      <p className="overview-note">Supplier management, incident management, and incident analysis share this workspace and sign-in. The talent tracker remains a separate app for now.</p>
     </>
   );
 }
