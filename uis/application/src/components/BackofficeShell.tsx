@@ -22,6 +22,7 @@ const navigation = [
   { label: "Inventory", href: "/backoffice/inventory/products", icon: "▣" },
   { label: "Supplier directory", href: "/suppliers", icon: "◇" },
   { label: "Talent pipeline", href: "http://localhost:3000", icon: "♙", external: true },
+  { label: "Incident manager", href: "/incident-manager", icon: "▦" },
   { label: "Incident analysis", href: "/incidents", icon: "▤" },
 ];
 
@@ -46,6 +47,8 @@ export default function BackofficeShell({ children }: { children: ReactNode }) {
       ? "Inventory management"
     : pathname === "/incidents" || pathname.startsWith("/incidents/")
       ? "Incident analysis"
+    : pathname === "/incident-manager" || pathname.startsWith("/incident-manager/")
+      ? "Incident manager"
       : "Overview";
 
   return (

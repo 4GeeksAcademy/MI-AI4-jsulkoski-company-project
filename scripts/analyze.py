@@ -7,95 +7,20 @@ Usage: python analyze.py <csv_file_path>
 """
 
 import csv
-import re
 import sys
 from collections import defaultdict
 from csv import Error as CsvError
+from pathlib import Path
 
-# Constants
-VALID_CATEGORIES = {'TECHNICAL', 'BILLING', 'ACCESS', 'HR_QUERY', 'COMPLAINT'}
-VALID_STATUSES = {'OPEN', 'CLOSED', 'DISCARDED'}
-TICKET_ID_PATTERN = r'^NXV-\d{6}$'
-AGENT_ID_PATTERN = r'^AGT-\d{2}$'
+# Support direct execution from the repository without requiring installation.
+SHARED_SOURCE = Path(__file__).resolve().parents[1] / "packages" / "shared" / "src"
+if str(SHARED_SOURCE) not in sys.path:
+    sys.path.insert(0, str(SHARED_SOURCE))
 
-# Validation error types
-class ValidationError:
-    MISSING_CLIENT_COMPANY = 'missing_client_company'
-    INVALID_CATEGORY = 'invalid_category'
-    INVALID_EMAIL = 'invalid_email'
-    CLOSED_NO_SCORE = 'closed_no_score'
-    MISSING_DESCRIPTION = 'missing_description'
-    INVALID_AGENT_ID = 'invalid_agent_id'
-    INVALID_SATISFACTION = 'invalid_satisfaction'
-
-
-def validate_email(email):
-    """Check if email contains @ symbol (basic validation)."""
-    return email and '@' in email and email.strip() != ''
-
-
-def validate_agent_id(agent_id):
-    """Check if agent_id matches AGT-XX format."""
-    return agent_id and re.match(AGENT_ID_PATTERN, agent_id.strip()) is not None
-
-
-def validate_record(row):
-    """
-    Validate a single record. Returns (is_valid, primary_error, all_errors).
-    """
-    errors = []
-
-    # Check required fields
-    if not row.get('client_company', '').strip():
-        errors.append(ValidationError.MISSING_CLIENT_COMPANY)
-
-    # Check category
-    if not row.get('category', '').strip() or row.get('category', '').strip() not in VALID_CATEGORIES:
-        errors.append(ValidationError.INVALID_CATEGORY)
-
-    # Check email
-    if not validate_email(row.get('customer_email', '')):
-        errors.append(ValidationError.INVALID_EMAIL)
-
-    # Check description (min 5 characters)
-    description = row.get('description', '').strip()
-    if not description or len(description) < 5:
-        errors.append(ValidationError.MISSING_DESCRIPTION)
-
-    # Check agent_id
-    if not validate_agent_id(row.get('agent_id', '')):
-        errors.append(ValidationError.INVALID_AGENT_ID)
-
-    # Check status
-    status = row.get('status', '').strip()
-    if status not in VALID_STATUSES:
-        # Treat invalid status as an error type for now
-        pass
-
-    # Check satisfaction score for CLOSED tickets
-    if status == 'CLOSED':
-        satisfaction = row.get('satisfaction_score', '').strip()
-        if not satisfaction:
-            errors.append(ValidationError.CLOSED_NO_SCORE)
-        else:
-            try:
-                score = int(satisfaction)
-                if score < 1 or score > 5:
-                    errors.append(ValidationError.INVALID_SATISFACTION)
-            except (ValueError, TypeError):
-                errors.append(ValidationError.INVALID_SATISFACTION)
-
-    # Check satisfaction score range if present and not CLOSED
-    elif row.get('satisfaction_score', '').strip():
-        try:
-            score = int(row.get('satisfaction_score'))
-            if score < 1 or score > 5:
-                errors.append(ValidationError.INVALID_SATISFACTION)
-        except (ValueError, TypeError):
-            errors.append(ValidationError.INVALID_SATISFACTION)
-
-    is_valid = len(errors) == 0
-    return is_valid, errors[0] if errors else None, errors
+from nexova_shared.incident_validation import (
+    ValidationError,
+    validate_record,
+)
 
 
 def analyze_csv(csv_path):

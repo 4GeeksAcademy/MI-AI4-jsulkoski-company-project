@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
 	},
 	async rewrites() {
 		return [
+			// Incident manager endpoints are already namespaced under /api in FastAPI.
+			{ source: "/api/incidents", destination: `${apiOrigin}/api/incidents` },
+			{ source: "/api/incidents/:path*", destination: `${apiOrigin}/api/incidents/:path*` },
 			{ source: "/api/:path*", destination: `${apiOrigin}/:path*` },
 			{ source: "/docs", destination: `${apiOrigin}/docs` },
 			{ source: "/openapi.json", destination: `${apiOrigin}/openapi.json` },
