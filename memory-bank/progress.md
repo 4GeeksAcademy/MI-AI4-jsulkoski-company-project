@@ -66,6 +66,10 @@
   servers returned 200. Unauthenticated `/inventory/products` correctly returned
   401. Production images run without source binds/reload; VPS rollout remains
   unverified and still requires the user's secure deploy credentials and access.
+- Commit `b3ef548` contains the production artifacts and local validation log;
+  it was pushed and verified as the remote feature branch tip. The local dev
+  stack still returns 200 on the website, backoffice, and API docs. The VPS
+  private production deployment and its evidence remain outstanding.
 
 - Started a fresh local `feature/infra-40-containerization` branch from the public
   `main` checkout; this does not recover or alter any prior agent's uncommitted

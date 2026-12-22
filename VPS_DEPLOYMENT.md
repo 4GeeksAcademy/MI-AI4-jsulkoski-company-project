@@ -48,6 +48,10 @@ cd /opt/nexova/app
 umask 077
 ```
 
+If repository access requires GitHub authentication, configure an approved
+deploy key or narrowly-scoped credential on the VPS through a trusted channel;
+never put a token in the clone URL or paste secrets into chat.
+
 Create a private `.env` file with a new random signing key. Never copy the
 development `.env` from a workstation and never commit this file:
 
