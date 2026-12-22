@@ -10,9 +10,15 @@ proxy ports to the public internet.
 
 Use the provider console or the current administrator session for the one-time
 setup. First check resources (`free -h; df -h /`) and keep the current SSH port
-reachable. Do not reboot or enable UFW as part of this procedure. Add your
-authorized public SSH key to the `deploy` account using the provider's trusted
-console/credential channel; never paste private keys into chat or the repo.
+reachable. The target project VPS was observed with about 957 MiB RAM, only 66
+MiB available, and 2 GiB swap with about 1.7 GiB used. Docker builds and this
+four-service runtime should not be started in that state. Arrange at least a 2
+GiB VPS (more memory is preferable) or another suitably sized host before
+continuing. Do not try to compensate by turning on extra swap or blindly
+building under memory pressure. Do not reboot or enable UFW as part of this
+procedure. Add your authorized public SSH key to the `deploy` account using the
+provider's trusted console/credential channel; never paste private keys into
+chat or the repo.
 
 Install Docker Engine and the Compose plugin using Docker's official Ubuntu
 repository instructions for the VPS's Ubuntu release. Create a dedicated

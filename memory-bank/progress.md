@@ -70,6 +70,15 @@
   it was pushed and verified as the remote feature branch tip. The local dev
   stack still returns 200 on the website, backoffice, and API docs. The VPS
   private production deployment and its evidence remain outstanding.
+- VPS follow-up: operator confirmed Ubuntu 22.04 host `bc-vps-446`; `deploy`
+  account was created, but Docker/Compose are absent. Observed host has 957 MiB
+  RAM, 66 MiB available, 2 GiB swap with 1.7 GiB used, and 13 GiB disk free.
+  User lacks provider dashboard access to resize. Deployment was deliberately
+  not attempted because building/running four services with PostgreSQL under
+  that memory pressure risks an unresponsive host. `SUBMISSION_EVIDENCE.md`
+  now documents VPS evidence as blocked, not complete; runbook recommends
+  arranging at least 2 GiB RAM before deployment. Never include the exposed
+  root password in files, logs, commits, or evidence.
 
 - Started a fresh local `feature/infra-40-containerization` branch from the public
   `main` checkout; this does not recover or alter any prior agent's uncommitted
