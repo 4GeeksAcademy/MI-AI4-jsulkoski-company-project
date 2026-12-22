@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "npx serve . --listen 8080 --cors",
+    "container:dev": "npx serve . --listen tcp://0.0.0.0:3000 --cors",
     "start": "npx serve . --listen 8080 --cors",
     "email:test": "node --env-file=../../.env scripts/send-test-email.mjs"
   },

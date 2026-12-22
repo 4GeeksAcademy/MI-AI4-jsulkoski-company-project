@@ -1,6 +1,14 @@
 # Error-handling audit (2026-12-09)
 # Error-handling audit (2026-12-09)
 
+## Monorepo containerization — current session
+
+- Corrected the existing `feature/infra-40-containerization` implementation to run `uis/website` on port 3000 and the Vite `uis/backoffice` on port 3001 in one UI container; the separate Next.js `uis/application` remains outside this ticket's UI container.
+- Local Compose validation: UI and backend are running, UI-to-backend service DNS resolves, and ports 3000, 3001, and 8000 returned HTTP 200. Backoffice lint and production build passed. Backend test suite previously passed (76 tests); the latest repeated pytest output did not render its final summary in the terminal capture.
+- The UI launcher now uses POSIX `sh` for Alpine compatibility. Compose binds published ports to loopback by default; this is local-development configuration, not public production routing.
+- The confirmed VPS (`206.189.184.89`, `bc-vps-446`) has no Docker/Compose or active reverse proxy. No VPS changes or deployment have been performed. A production deployment remains blocked on safe Docker/proxy/HTTPS configuration and verification of resource headroom.
+- The correction and supporting files are still uncommitted locally. The remote feature branch has an earlier incorrect implementation; reconcile by normal history-preserving integration, never force-push. PR and local/VPS screenshots remain pending.
+
 # Centralized incident manager — 2026-12-19
 
 - Work is on the `centralized-incident-manager` branch; the root inventory brief

@@ -84,10 +84,9 @@ async def http_error_handler(_request: Request, exc: HTTPException) -> JSONRespo
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:8080",
-        "http://127.0.0.1:8080",
+        origin.strip()
+        for origin in get_settings().cors_origins.split(",")
+        if origin.strip()
     ],
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],

@@ -1,38 +1,70 @@
-services:
-  backend:
+﻿services:
+  ui:
     build:
-      context: .
-      dockerfile: Dockerfile.backend
-    ports:
-      - "8000:8000"
-    environment:
-      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY to a random value of at least 32 characters}
-      DATABASE_PATH: /app/data/auth.json
-      SUPPLIER_DB_PATH: /app/data/suppliers.json
-    volumes:
-      - backend_data:/app/data
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/openapi.json')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  frontend:
-    build:
-      context: ./uis/backoffice
+      context: ./uis
       dockerfile: Dockerfile
+    command: ["sh", "./start.sh"]
     ports:
-      - "3001:3001"
+      - "${UI_BIND_ADDRESS:-127.0.0.1}:3000:3000"
+      - "${UI_BIND_ADDRESS:-127.0.0.1}:3001:3001"
     environment:
-      API_INTERNAL_URL: http://backend:8000
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://backend:8000}
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./uis:/app
+      - ui_node_modules:/app/node_modules
+      - website_node_modules:/app/website/node_modules
+      - backoffice_node_modules:/app/backoffice/node_modules
     depends_on:
       backend:
         condition: service_healthy
+    networks:
+      - nexova
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./services
+      dockerfile: Dockerfile
+      additional_contexts:
+        shared: ./packages/shared
+    command: ["uvicorn", "api.main:app", "--app-dir", "/app/services/api/src", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/services/api/src", "--reload-dir", "/app/packages/shared/src"]
+    ports:
+      - "${API_BIND_ADDRESS:-127.0.0.1}:8000:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Create a root .env with SECRET_KEY}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001,http://localhost:3002,http://127.0.0.1:3002}
+      DATABASE_PATH: /app/data/auth.json
+      SUPPLIER_DB_PATH: /app/data/suppliers.json
+      PYTHONPATH: /app/packages/shared/src:/app/services/api/src
+      DATABASE_URL: ${DATABASE_URL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
+      RESEND_TO_EMAIL: ${RESEND_TO_EMAIL:-}
+      RESET_PASSWORD_URL: ${RESET_PASSWORD_URL:-http://localhost:3002/reset-password}
+    volumes:
+      - ./services/api:/app/services/api
+      - ./packages/shared:/app/packages/shared
+      - ./scripts:/app/scripts
+      - backend_data:/app/data
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:3001').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json')"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 8
+      start_period: 30s
+    networks:
+      - nexova
+    restart: unless-stopped
+
+networks:
+  nexova:
+    name: nexova-monorepo
 
 volumes:
   backend_data:
+  ui_node_modules:
+  website_node_modules:
+  backoffice_node_modules:

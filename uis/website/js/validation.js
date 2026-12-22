@@ -21,7 +21,9 @@
   var successMessage = document.getElementById('success-message');
   var submissionError = document.getElementById('submission-error');
   var submitButton = document.getElementById('submit-btn');
-  var applicationApiUrl = window.NEXOVA_API_URL || 'http://127.0.0.1:8000';
+  // Browser JavaScript cannot resolve Docker service DNS; use the host-published
+  // API port locally or configure the public API origin in the page.
+  var applicationApiUrl = window.NEXOVA_API_URL || 'http://localhost:8000';
 
   /* ── Helper functions ──────────────────────────────────────────── */
 
