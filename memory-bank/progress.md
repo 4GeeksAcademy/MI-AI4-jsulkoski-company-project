@@ -49,6 +49,24 @@
 
 ## Monorepo containerization — in progress
 
+- Production deployment artifacts are now drafted separately from development:
+  non-root production API and UI Dockerfiles, a production-only Compose stack,
+  static website/backoffice serving, and a Caddy reverse proxy bound to VPS
+  loopback on port 8080. The deployment guide requires a dedicated non-root
+  deploy account and SSH tunnel and includes layer-by-layer diagnostics.
+- Production Compose has no source bind mounts, dev reload, or public app/API
+  port publishing. Docker build/run, Compose parsing, Caddy validation, live VPS
+  deployment, and tunnel checks are not yet verified; the terminal command tool
+  returned empty output, so current Git/VPS access and local Docker availability
+  remain unknown. Do not claim a VPS deployment until these are confirmed.
+- Follow-up validation in an active PowerShell session: production Compose
+  config and both production image builds passed. Started the stack locally;
+  database, backend, and UI healthchecks passed. Caddy returned HTTP 200 for the
+  website, `/backoffice/`, and `/openapi.json`; internal API and both UI static
+  servers returned 200. Unauthenticated `/inventory/products` correctly returned
+  401. Production images run without source binds/reload; VPS rollout remains
+  unverified and still requires the user's secure deploy credentials and access.
+
 - Started a fresh local `feature/infra-40-containerization` branch from the public
   `main` checkout; this does not recover or alter any prior agent's uncommitted
   work.
