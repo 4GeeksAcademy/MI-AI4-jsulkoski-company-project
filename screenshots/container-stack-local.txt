@@ -1,0 +1,6 @@
+﻿NAME                                         IMAGE                                                                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+mi-ai4-jsulkoski-company-project-backend-1   sha256:dec61846913d8a1e0de1f86ff2df0bd3291a32f815c10a10601788f69090cdf1   "uvicorn api.main:apΓÇª"   backend   18 minutes ago   Up 18 minutes (healthy)   8000/tcp
+mi-ai4-jsulkoski-company-project-caddy-1     caddy:2-alpine                                                            "caddy run --config ΓÇª"   caddy     18 minutes ago   Up 18 minutes             127.0.0.1:8080->8080/tcp
+mi-ai4-jsulkoski-company-project-db-1        postgres:16-alpine                                                        "docker-entrypoint.sΓÇª"   db        18 minutes ago   Up 18 minutes (healthy)   5432/tcp
+mi-ai4-jsulkoski-company-project-ui-1        mi-ai4-jsulkoski-company-project-ui                                       "docker-entrypoint.sΓÇª"   ui        16 minutes ago   Up 16 minutes (healthy)   3000-3001/tcp
+

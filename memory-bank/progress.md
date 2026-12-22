@@ -1,6 +1,14 @@
 # Error-handling audit (2026-12-09)
 # Error-handling audit (2026-12-09)
 
+## Monorepo containerization — current session
+
+- Corrected the existing `feature/infra-40-containerization` implementation to run `uis/website` on port 3000 and the Vite `uis/backoffice` on port 3001 in one UI container; the separate Next.js `uis/application` remains outside this ticket's UI container.
+- Local Compose validation: UI and backend are running, UI-to-backend service DNS resolves, and ports 3000, 3001, and 8000 returned HTTP 200. Backoffice lint and production build passed. Backend test suite previously passed (76 tests); the latest repeated pytest output did not render its final summary in the terminal capture.
+- The UI launcher now uses POSIX `sh` for Alpine compatibility. Compose binds published ports to loopback by default; this is local-development configuration, not public production routing.
+- The confirmed VPS (`206.189.184.89`, `bc-vps-446`) has no Docker/Compose or active reverse proxy. No VPS changes or deployment have been performed. A production deployment remains blocked on safe Docker/proxy/HTTPS configuration and verification of resource headroom.
+- The correction and supporting files are still uncommitted locally. The remote feature branch has an earlier incorrect implementation; reconcile by normal history-preserving integration, never force-push. PR and local/VPS screenshots remain pending.
+
 # Centralized incident manager — 2026-12-19
 
 - Work is on the `centralized-incident-manager` branch; the root inventory brief
@@ -38,6 +46,59 @@
 - Scope review: changes are limited to error-state handling, scoped exception behavior, required ESLint validation setup, and lint/type fixes needed for frontend checks. Changes remain uncommitted; no PR, merge, or deployment was requested or performed.
 
 # Progress
+
+## Monorepo containerization — in progress
+
+- Production deployment artifacts are now drafted separately from development:
+  non-root production API and UI Dockerfiles, a production-only Compose stack,
+  static website/backoffice serving, and a Caddy reverse proxy bound to VPS
+  loopback on port 8080. The deployment guide requires a dedicated non-root
+  deploy account and SSH tunnel and includes layer-by-layer diagnostics.
+- Production Compose has no source bind mounts, dev reload, or public app/API
+  port publishing. Docker build/run, Compose parsing, Caddy validation, live VPS
+  deployment, and tunnel checks are not yet verified; the terminal command tool
+  returned empty output, so current Git/VPS access and local Docker availability
+  remain unknown. Do not claim a VPS deployment until these are confirmed.
+- Follow-up validation in an active PowerShell session: production Compose
+  config and both production image builds passed. Started the stack locally;
+  database, backend, and UI healthchecks passed. Caddy returned HTTP 200 for the
+  website, `/backoffice/`, and `/openapi.json`; internal API and both UI static
+  servers returned 200. Unauthenticated `/inventory/products` correctly returned
+  401. Production images run without source binds/reload; VPS rollout remains
+  unverified and still requires the user's secure deploy credentials and access.
+- Commit `b3ef548` contains the production artifacts and local validation log;
+  it was pushed and verified as the remote feature branch tip. The local dev
+  stack still returns 200 on the website, backoffice, and API docs. The VPS
+  private production deployment and its evidence remain outstanding.
+- VPS follow-up: operator confirmed Ubuntu 22.04 host `bc-vps-446`; `deploy`
+  account was created, but Docker/Compose are absent. Observed host has 957 MiB
+  RAM, 66 MiB available, 2 GiB swap with 1.7 GiB used, and 13 GiB disk free.
+  User lacks provider dashboard access to resize. Deployment was deliberately
+  not attempted because building/running four services with PostgreSQL under
+  that memory pressure risks an unresponsive host. `SUBMISSION_EVIDENCE.md`
+  now documents VPS evidence as blocked, not complete; runbook recommends
+  arranging at least 2 GiB RAM before deployment. Never include the exposed
+  root password in files, logs, commits, or evidence.
+
+- Started a fresh local `feature/infra-40-containerization` branch from the public
+  `main` checkout; this does not recover or alter any prior agent's uncommitted
+  work.
+- Added a two-service development Compose stack (FastAPI `backend` plus one `ui`
+  container), explicit `nexova-dev-network`, source bind mounts, persistent
+  dependency/cache/data volumes, health checks, and development-only environment
+  examples. The UI container starts all four existing frontends; the public site
+  and integrated admin use assignment ports 3000/3001, with the additional apps
+  on 3002/3003.
+- Added Python and Node development Dockerfiles, API hot reload, and a static-site
+  same-origin API proxy. The browser-facing website does not need to resolve the
+  Compose-only hostname `backend`.
+- Static checks passed for the proxy JavaScript, startup shell syntax, Compose
+  YAML parsing, and `git diff --check`. Docker build/run, hot reload, and HTTP
+  smoke tests are not verified: the active VS Code shell is remote Linux and has
+  no Docker CLI/engine connection to the user's Windows Docker Desktop.
+- Remaining: validate from a Windows-local workspace with Docker Desktop, resolve
+  any runtime/build issues, and only then consider VPS rollout. No deployment,
+  commit, or push has occurred.
 
 ## Backend inventory milestone — in progress
 

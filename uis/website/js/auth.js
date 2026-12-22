@@ -1,7 +1,9 @@
 (function () {
   'use strict';
 
-  var apiBase = (window.NEXOVA_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  // This runs in the browser, so localhost targets the published host API port,
+  // not a Docker service. Set NEXOVA_API_URL for a deployed public origin.
+  var apiBase = (window.NEXOVA_API_URL || 'http://localhost:8000').replace(/\/$/, '');
   var form = document.querySelector('[data-auth-form]');
   if (!form) return;
 
