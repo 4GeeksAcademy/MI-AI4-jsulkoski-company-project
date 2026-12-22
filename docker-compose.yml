@@ -2,37 +2,75 @@ services:
   backend:
     build:
       context: .
-      dockerfile: Dockerfile.backend
+      dockerfile: services/Dockerfile
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     environment:
-      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY to a random value of at least 32 characters}
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-change-before-deploy-0123456789}
+      DATABASE_URL: ${DATABASE_URL:-}
       DATABASE_PATH: /app/data/auth.json
       SUPPLIER_DB_PATH: /app/data/suppliers.json
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001,http://localhost:3002,http://127.0.0.1:3002,http://localhost:3003,http://127.0.0.1:3003}
     volumes:
+      - ./services/api/src:/app/services/api/src
+      - ./packages/shared/src:/app/packages/shared/src
       - backend_data:/app/data
+    command: ["python", "-m", "uvicorn", "api.main:app", "--app-dir", "/app/services/api/src", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/services/api/src", "--reload-dir", "/app/packages/shared/src"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/openapi.json')"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 20s
+    networks:
+      - app_network
 
-  frontend:
+  ui:
     build:
-      context: ./uis/backoffice
+      context: ./uis
       dockerfile: Dockerfile
     ports:
-      - "3001:3001"
+      - "3000:3000" # public website (assignment's primary UI)
+      - "3001:3001" # integrated Next.js backoffice (assignment's primary UI)
+      - "3002:3002" # legacy incident backoffice
+      - "3003:3003" # talent pipeline tracker
     environment:
       API_INTERNAL_URL: http://backend:8000
+      SUPPLIER_API_INTERNAL_URL: http://backend:8000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://playground.4geeks.com/tracker/api/v1}
+      NEXT_PUBLIC_NEXOVA_API_URL: ${NEXT_PUBLIC_NEXOVA_API_URL:-http://localhost:8000}
+      WATCHPACK_POLLING: "true"
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./uis:/workspace
+      - website_node_modules:/workspace/website/node_modules
+      - backoffice_node_modules:/workspace/backoffice/node_modules
+      - application_node_modules:/workspace/application/node_modules
+      - application_next_cache:/workspace/application/.next
+      - tracker_node_modules:/workspace/talent-pipeline-tracker/node_modules
+      - tracker_next_cache:/workspace/talent-pipeline-tracker/.next
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:3001').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 10s
+    networks:
+      - app_network
 
 volumes:
   backend_data:
+  website_node_modules:
+  backoffice_node_modules:
+  application_node_modules:
+  application_next_cache:
+  tracker_node_modules:
+  tracker_next_cache:
+
+networks:
+  app_network:
+    name: nexova-dev-network
+    driver: bridge

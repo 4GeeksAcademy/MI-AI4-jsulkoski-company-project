@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "npx serve . --listen 8080 --cors",
     "start": "npx serve . --listen 8080 --cors",
+    "container:dev": "node scripts/container-dev.mjs",
     "email:test": "node --env-file=../../.env scripts/send-test-email.mjs"
   },
   "dependencies": {

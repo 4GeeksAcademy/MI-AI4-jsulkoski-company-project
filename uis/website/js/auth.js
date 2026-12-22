@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var apiBase = (window.NEXOVA_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  var apiBase = (window.NEXOVA_API_URL === undefined ? 'http://127.0.0.1:8000' : window.NEXOVA_API_URL).replace(/\/$/, '');
   var form = document.querySelector('[data-auth-form]');
   if (!form) return;
 

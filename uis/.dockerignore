@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+.next
+**/.next
+.env*
+**/.env*
+*.log
+**/*.log
+dist
+**/dist
+coverage
+**/coverage
+playwright-report
+test-results

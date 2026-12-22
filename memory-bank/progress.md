@@ -39,6 +39,28 @@
 
 # Progress
 
+## Monorepo containerization — in progress
+
+- Started a fresh local `feature/infra-40-containerization` branch from the public
+  `main` checkout; this does not recover or alter any prior agent's uncommitted
+  work.
+- Added a two-service development Compose stack (FastAPI `backend` plus one `ui`
+  container), explicit `nexova-dev-network`, source bind mounts, persistent
+  dependency/cache/data volumes, health checks, and development-only environment
+  examples. The UI container starts all four existing frontends; the public site
+  and integrated admin use assignment ports 3000/3001, with the additional apps
+  on 3002/3003.
+- Added Python and Node development Dockerfiles, API hot reload, and a static-site
+  same-origin API proxy. The browser-facing website does not need to resolve the
+  Compose-only hostname `backend`.
+- Static checks passed for the proxy JavaScript, startup shell syntax, Compose
+  YAML parsing, and `git diff --check`. Docker build/run, hot reload, and HTTP
+  smoke tests are not verified: the active VS Code shell is remote Linux and has
+  no Docker CLI/engine connection to the user's Windows Docker Desktop.
+- Remaining: validate from a Windows-local workspace with Docker Desktop, resolve
+  any runtime/build issues, and only then consider VPS rollout. No deployment,
+  commit, or push has occurred.
+
 ## Backend inventory milestone — in progress
 
 - Root `BRIEFING.md` now contains the Nexova inventory assignment requirements.

@@ -21,7 +21,7 @@
   var successMessage = document.getElementById('success-message');
   var submissionError = document.getElementById('submission-error');
   var submitButton = document.getElementById('submit-btn');
-  var applicationApiUrl = window.NEXOVA_API_URL || 'http://127.0.0.1:8000';
+  var applicationApiUrl = window.NEXOVA_API_URL === undefined ? 'http://127.0.0.1:8000' : window.NEXOVA_API_URL;
 
   /* ── Helper functions ──────────────────────────────────────────── */
 

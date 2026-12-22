@@ -1,5 +1,39 @@
 # Local development and Codespaces
 
+## Docker Desktop (Windows / macOS / Linux)
+
+From the repository root, copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`; macOS/Linux: `cp .env.example .env`) and start the development stack, which has one UI container and one API container:
+
+```sh
+docker compose up --build
+```
+
+Open the public site at <http://localhost:3000>, the integrated back office at
+<http://localhost:3001>, the legacy incident UI at <http://localhost:3002>,
+the talent tracker at <http://localhost:3003>, and API docs at
+<http://localhost:8000/docs>. The single `ui` container hosts all four existing
+frontends; the primary website/admin ports match the brief, while the repository's
+two additional UIs remain available on 3002 and 3003.
+The API should be reached from containerized server-side code via
+`http://backend:8000`; the public static site uses same-origin proxy paths.
+
+The `.env.example` key is deliberately a development-only placeholder, sufficient
+only to start the local API. Replace it with a private random value before using
+local accounts, and never reuse it on a public host. `DATABASE_URL` can stay empty
+for local development that does not need the optional Supabase-backed
+inventory/incidents database. Do not commit `.env`.
+
+The UI/API source folders are bind-mounted for hot reload, while node modules,
+Next caches, and API JSON data use named volumes. To stop the stack, press
+`Ctrl+C`; to remove containers but retain data, run `docker compose down`. Use
+`docker compose down -v` only if you intentionally want to erase the local
+container data.
+
+> The current VS Code workspace may be connected to a remote Linux host. Docker
+> Desktop on Windows can only run this Compose project when the repository is
+> opened from a Windows-local workspace (or Docker Desktop is otherwise
+> explicitly bridged into that remote environment).
+
 ## One-command startup
 
 From the repository root, after Codespace setup has finished:

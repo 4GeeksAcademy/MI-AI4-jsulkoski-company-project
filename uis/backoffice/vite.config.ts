@@ -8,6 +8,6 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3001,
     strictPort: true,
-    proxy: Object.fromEntries(['/api', '/auth', '/users', '/profiles'].map(path => [path, { target, changeOrigin: true }])),
+    proxy: Object.fromEntries(['/api', '/auth', '/users', '/profiles', '/applications'].map(path => [path, { target, changeOrigin: true }])),
   },
 })
