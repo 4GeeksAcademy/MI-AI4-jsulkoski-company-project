@@ -1,21 +1,34 @@
-FROM node:22-alpine AS build
+# Kept as the production UI Dockerfile path used by Compose and registry docs.
+# Both the public site and the integrated Next.js app are built into this image.
+FROM node:22-alpine AS website-build
+WORKDIR /app/website
+COPY website/package*.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+COPY website/ ./
 
-WORKDIR /app
-COPY website/package*.json ./website/
-COPY backoffice/package*.json ./backoffice/
-RUN cd website && npm ci --omit=dev --no-audit --no-fund \
-    && cd /app/backoffice && npm ci --no-audit --no-fund
-
-COPY . .
-RUN npm run build --prefix backoffice -- --base=/backoffice/
+FROM node:22-alpine AS application-build
+WORKDIR /app/application
+COPY application/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY application/ ./
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_BASE_PATH=/backoffice \
+    SUPPLIER_API_INTERNAL_URL=http://backend:8000
+RUN npm run build
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production \
-    PORT=3000
+    PORT=3001 \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_BASE_PATH=/backoffice \
+    SUPPLIER_API_INTERNAL_URL=http://backend:8000
 WORKDIR /app
-COPY --from=build --chown=node:node /app/website ./website
-COPY --from=build --chown=node:node /app/backoffice/dist ./backoffice/dist
-COPY --from=build --chown=node:node /app/start-prod.mjs ./start-prod.mjs
+COPY --from=website-build --chown=node:node /app/website ./website
+COPY --from=website-build --chown=node:node /app/website/node_modules ./website/node_modules
+COPY --from=application-build --chown=node:node /app/application ./application
+COPY --from=application-build --chown=node:node /app/application/node_modules ./application/node_modules
+COPY --chown=node:node start-prod.mjs ./start-prod.mjs
 USER node
 EXPOSE 3000 3001
 CMD ["node", "./start-prod.mjs"]

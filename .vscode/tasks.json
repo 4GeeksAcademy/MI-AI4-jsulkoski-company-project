@@ -1,0 +1,122 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build corrected production images",
+			"type": "shell",
+			"command": "docker compose -f docker-compose.prod.yml build",
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build corrected production images v1",
+			"type": "shell",
+			"command": "cmd.exe /c \"set REGISTRY_PREFIX=jsulkoski&&set IMAGE_TAG=v1&&set SECRET_KEY=local-build-placeholder-only&&set POSTGRES_PASSWORD=local-build-placeholder-only&&docker compose -f docker-compose.prod.yml build\"",
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build corrected production images v2",
+			"type": "shell",
+			"command": "$env:REGISTRY_PREFIX='jsulkoski'; $env:IMAGE_TAG='v1'; $env:SECRET_KEY='local-build-placeholder-only'; $env:POSTGRES_PASSWORD='local-build-placeholder-only'; docker compose -f docker-compose.prod.yml build",
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Sign in to Docker Hub",
+			"type": "shell",
+			"command": "docker login --username jsulkoski",
+			"problemMatcher": []
+		},
+		{
+			"label": "Push corrected images to Docker Hub",
+			"type": "shell",
+			"command": "$env:REGISTRY_PREFIX='jsulkoski'; $env:IMAGE_TAG='v1'; $env:SECRET_KEY='local-build-placeholder-only'; $env:POSTGRES_PASSWORD='local-build-placeholder-only'; docker compose -f docker-compose.prod.yml push",
+			"problemMatcher": []
+		},
+		{
+			"label": "Confirm Docker Hub image pushes",
+			"type": "shell",
+			"command": "$env:REGISTRY_PREFIX='jsulkoski'; $env:IMAGE_TAG='v1'; docker compose -f docker-compose.prod.yml push",
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify published Nexova images",
+			"type": "shell",
+			"command": "$env:REGISTRY_PREFIX='jsulkoski'; $env:IMAGE_TAG='v1'; $env:SECRET_KEY='local-compose-check-only'; $env:POSTGRES_PASSWORD='local-compose-check-only'; docker compose -f docker-compose.prod.yml push",
+			"problemMatcher": []
+		},
+		{
+			"label": "Check VPS capacity and Docker",
+			"type": "shell",
+			"command": "ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no root@206.189.184.89 \"printf '\\n--- Memory ---\\n'; free -h; printf '\\n--- Disk ---\\n'; df -h /; printf '\\n--- Docker ---\\n'; command -v docker || true; docker compose version 2>/dev/null || true; printf '\\n--- Containers ---\\n'; docker ps --format 'table {{.Names}}\\t{{.Status}}' 2>/dev/null || true\"",
+			"problemMatcher": []
+		},
+		{
+			"label": "Check VPS memory and Docker",
+			"type": "shell",
+			"command": "ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no root@206.189.184.89 \"free -h && df -h / && (command -v docker || echo docker-not-installed) && (docker compose version || true) && (docker ps --format 'table {{.Names}} {{.Status}}' || true)\"",
+			"problemMatcher": []
+		},
+		{
+			"label": "Check current VPS resources",
+			"type": "shell",
+			"command": "ssh -i \"$env:USERPROFILE\\.ssh\\nexova-vps-deploy\" -o IdentitiesOnly=yes root@206.189.184.89 free -h",
+			"problemMatcher": []
+		},
+		{
+			"label": "Test VPS key access",
+			"type": "shell",
+			"command": "ssh -i \"$env:USERPROFILE\\.ssh\\nexova-vps-deploy\" -o IdentitiesOnly=yes -o BatchMode=yes root@206.189.184.89 free -h",
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify VPS key and memory",
+			"type": "shell",
+			"command": "ssh -i \"$env:USERPROFILE\\.ssh\\nexova-vps-deploy\" -o IdentitiesOnly=yes root@206.189.184.89 free -h",
+			"problemMatcher": []
+		},
+		{
+			"label": "Connect to VPS with SSH key",
+			"type": "shell",
+			"command": "ssh -i \"$env:USERPROFILE\\.ssh\\nexova-vps-deploy\" -o IdentitiesOnly=yes root@206.189.184.89 hostname",
+			"problemMatcher": []
+		},
+		{
+			"label": "Check Windows SSH agent",
+			"type": "shell",
+			"command": "Get-Service ssh-agent | Select-Object Name,Status,StartType",
+			"problemMatcher": []
+		},
+		{
+			"label": "Recheck VPS before rollout",
+			"type": "shell",
+			"command": "ssh -i \"$env:USERPROFILE\\.ssh\\nexova-vps-deploy\" -o IdentitiesOnly=yes root@206.189.184.89 \"free -h; df -h /; command -v docker || echo docker-not-installed; docker ps --format 'table {{.Names}} {{.Status}}' 2>/dev/null || true\"",
+			"problemMatcher": []
+		},
+		{
+			"label": "Review PR worktree state",
+			"type": "shell",
+			"command": "git status --short --branch; git branch --show-current; git remote -v; git log -5 --oneline --decorate",
+			"problemMatcher": []
+		},
+		{
+			"label": "Audit submission diff",
+			"type": "shell",
+			"command": "git diff --check; git diff --stat; git diff -- Caddyfile SUBMISSION_EVIDENCE.md",
+			"problemMatcher": []
+		},
+		{
+			"label": "Check PR changes",
+			"type": "shell",
+			"command": "git diff --check; git status --short --branch; git diff --stat",
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit deployment fixes",
+			"type": "shell",
+			"command": "git add Caddyfile DOCKER_DESKTOP.md LOCAL_DEVELOPMENT.md SUBMISSION_EVIDENCE.md docker-compose.prod.yml docker-compose.yml memory-bank/progress.md services/Dockerfile services/Dockerfile.prod uis/Dockerfile uis/Dockerfile.prod uis/application/README.md uis/application/next.config.ts uis/application/package.json uis/start-prod.mjs uis/start.sh .vscode/tasks.json REGISTRY_DEPLOYMENT.md docker-compose.server.yml screenshots/container-stack-local-evidence.html; git commit -m \"Complete verified VPS container deployment\"",
+			"problemMatcher": []
+		}
+	]
+}

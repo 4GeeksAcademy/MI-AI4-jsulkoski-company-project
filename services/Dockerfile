@@ -10,9 +10,9 @@ COPY api /app/services/api
 
 WORKDIR /app
 RUN pip install --no-cache-dir uv \
-    && pip install --no-cache-dir /app/packages/shared \
-    && pip install --no-cache-dir -r /app/services/api/requirements.txt \
-    && pip install --no-cache-dir pytest httpx
+    && uv pip install --system --no-cache /app/packages/shared \
+    && uv pip install --system --no-cache -r /app/services/api/requirements.txt \
+    && uv pip install --system --no-cache pytest httpx
 
 WORKDIR /app
 EXPOSE 8000

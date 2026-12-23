@@ -1,56 +1,49 @@
 # Containerization submission evidence
 
-## Local development stack
+## Local production smoke test
 
-Verified on Windows with Docker Desktop and the feature branch before the
-production artifacts were committed:
+The corrected production Compose stack was built and launched locally with an
+isolated Compose project name and loopback preview port `18080`. The UI image is
+one service containing both the static public website on port `3000` and the
+integrated Next.js backoffice on port `3001` (mounted at `/backoffice/` by
+Caddy). The backend and UI images built successfully. Browser checks confirmed
+the website at `http://127.0.0.1:18080/` and the Next.js sign-in page at
+`http://127.0.0.1:18080/backoffice/`. The backoffice page rendered the sign-in
+form. This is a visual smoke check only; local Compose `ps` output and complete
+asset/API status checks have not been captured in this revision. Temporary
+validation-only secrets were used locally and were not production credentials.
 
-```text
-NAME                                         SERVICE   STATUS                       PORTS
-mi-ai4-jsulkoski-company-project-backend-1   backend   Up (healthy)                 127.0.0.1:8000->8000/tcp
-mi-ai4-jsulkoski-company-project-ui-1        ui        Up                            127.0.0.1:3000-3001->3000-3001/tcp
-```
+The previously captured `screenshots/container-stack-local.txt` and HTML summary
+predate these changes; they do not prove the corrected topology and must not be
+used as current evidence. Capture fresh `docker compose ps` and HTTP checks after
+the corrected run, and retain direct output or screenshots.
 
-HTTP smoke checks returned `200` for website `http://localhost:3000/`,
-backoffice `http://localhost:3001/`, and API docs `http://localhost:8000/docs`.
+## VPS deployment status
 
-The production Compose configuration was also locally built and launched for
-smoke testing. At evidence capture time, PostgreSQL, backend, and UI
-healthchecks passed; the private Caddy listener returned `200` at `/`,
-`/backoffice/`, and `/openapi.json` on `127.0.0.1:8080`. The image
-[`screenshots/container-stack-local-docker-compose.png`](screenshots/container-stack-local-docker-compose.png)
-is a rendered summary page based on the saved Compose output; it is **not** a
-direct screenshot of a terminal. The underlying `docker compose ps` output is in
-[`screenshots/container-stack-local.txt`](screenshots/container-stack-local.txt).
-The protected inventory endpoint
-returned the expected `401` without credentials. Temporary validation-only
-environment variables were used; these are not production credentials.
+Deployed on 2026-12-23 to the Ubuntu 22.04.5 LTS VPS `bc-vps-446`
+(`206.189.184.89`) using the pull-only server Compose stack and the published
+images `jsulkoski/nexova-ui:v1` and `jsulkoski/nexova-backend:v1`. The VPS
+`docker compose ps` output showed PostgreSQL and the backend healthy, the
+combined UI healthy, and Caddy running. Direct HTTP checks from the VPS
+returned 200 for the public website and 200 for `/backoffice/` after following
+the app's canonical redirect. Caddy's explicit backoffice slash redirect was
+removed to resolve the initial redirect loop; the workspace `Caddyfile`
+reflects that correction.
 
-## VPS deployment limitation
+The preview port is bound to `127.0.0.1:8080` on the VPS, so this is a
+private-loopback deployment, not a publicly exposed website. Use an SSH tunnel
+for browser access. The VPS has only about 957 MiB RAM and had limited free
+memory before deployment; successful startup and health checks are verified,
+but long-term stability on this host is not guaranteed.
 
-**The VPS deployment and VPS screenshot are not complete.** The VPS was
-identified as Ubuntu 22.04 (`bc-vps-446`) with approximately 957 MiB total RAM,
-only 66 MiB available at the initial check, 2 GiB swap with about 1.7 GiB used,
-and 13 GiB free disk. Docker and the Compose plugin were not installed. The
-`deploy` Linux account was created, but the production stack was not started.
+Production secrets were generated on the VPS and stored in `/root/.env` with
+restricted permissions. Secret values are intentionally omitted from this
+evidence.
 
-The project images have a multi-service build and the stack includes PostgreSQL,
-FastAPI, Node static UI, and Caddy. Building and running this on the observed
-1 GiB VPS while swap was nearly exhausted risked making the host unresponsive.
-The account owner reported no access to the DigitalOcean control panel to resize
-the server. No memory upgrade or alternative VPS was authorized or available in
-this task, so we stopped before installing Docker or launching the stack. This is
-a documented infrastructure/resource limitation, **not successful deployment**.
+## Required final proof
 
-Do not report VPS health, public availability, or VPS `docker compose ps` proof.
-To complete this requirement later, arrange a VPS with more memory (recommended
-at least 2 GiB for this build; more comfortable headroom is preferable), install
-Docker/Compose, configure authorized non-root deploy access, deploy using
-[`VPS_DEPLOYMENT.md`](VPS_DEPLOYMENT.md), verify services/routes, then attach
-genuine VPS output and screenshots.
-
-## PR
-
-The feature branch is pushed and PR #21 is open. Local production Compose output
-is captured in [`screenshots/container-stack-local.txt`](screenshots/container-stack-local.txt).
-The required VPS proof is explicitly outstanding, as described above.
+The genuine VPS `docker compose ps` output showed PostgreSQL and the backend
+healthy, the combined UI healthy, and Caddy running. Direct VPS HTTP checks
+returned 200 for the website and 200 for `/backoffice/` after following its
+canonical redirect. The deployment is loopback-only on port 8080; browser
+access requires an SSH tunnel.

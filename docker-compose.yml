@@ -14,7 +14,7 @@
       - ./uis:/app
       - ui_node_modules:/app/node_modules
       - website_node_modules:/app/website/node_modules
-      - backoffice_node_modules:/app/backoffice/node_modules
+      - application_node_modules:/app/application/node_modules
     depends_on:
       backend:
         condition: service_healthy
@@ -67,4 +67,4 @@ volumes:
   backend_data:
   ui_node_modules:
   website_node_modules:
-  backoffice_node_modules:
+  application_node_modules:
