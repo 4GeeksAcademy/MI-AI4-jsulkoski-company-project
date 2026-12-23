@@ -3,9 +3,9 @@
 WORKDIR /app
 
 COPY website/package*.json ./website/
-COPY backoffice/package*.json ./backoffice/
+COPY application/package*.json ./application/
 RUN cd website && npm ci --no-audit --no-fund \
-	&& cd /app/backoffice && npm ci --no-audit --no-fund
+	&& cd /app/application && npm ci --no-audit --no-fund
 
 COPY . .
 

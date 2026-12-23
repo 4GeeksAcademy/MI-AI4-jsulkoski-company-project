@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("./website/", import.meta.url)));
-const backofficeRoot = resolve(fileURLToPath(new URL("./backoffice/dist/", import.meta.url)));
+const applicationRoot = resolve(fileURLToPath(new URL("./application/", import.meta.url)));
 const mimeTypes = {
   ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8",
   ".ico": "image/x-icon", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -17,12 +17,10 @@ const mimeTypes = {
   ".woff": "font/woff", ".woff2": "font/woff2",
 };
 
-function createStaticServer(directory, port, injectApiOrigin = false, routePrefix = "") {
+function createStaticServer(directory, port, injectApiOrigin = false) {
  return createServer(async (req, res) => {
   const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
-  const requestPath = routePrefix
-    ? pathname.slice(routePrefix.length) || "/"
-    : pathname;
+  const requestPath = pathname;
   let decodedPath;
   try { decodedPath = decodeURIComponent(requestPath); }
   catch { res.writeHead(400).end("Bad request"); return; }
@@ -36,12 +34,7 @@ function createStaticServer(directory, port, injectApiOrigin = false, routePrefi
       if ((await stat(file)).isDirectory()) file = resolve(file, "index.html");
       await access(file);
     } catch {
-      // Backoffice is an SPA; serve its entry point for client-side routes.
-      if (directory === backofficeRoot) {
-        file = resolve(directory, "index.html");
-        await access(file);
-      }
-      else throw new Error("Not found");
+      throw new Error("Not found");
     }
     if (extname(file) === ".html") {
       const html = (await readFile(file, "utf8")).replace(
@@ -58,7 +51,24 @@ function createStaticServer(directory, port, injectApiOrigin = false, routePrefi
  }).listen(port, "0.0.0.0", () => console.log(`Static site listening on :${port}`));
 }
 
-const servers = [createStaticServer(root, 3000, true), createStaticServer(backofficeRoot, 3001, false, "/backoffice")];
+const servers = [createStaticServer(root, 3000, true)];
+const next = spawn("npm", ["run", "start"], {
+  cwd: applicationRoot,
+  env: {
+    ...process.env,
+    NODE_ENV: "production",
+    PORT: "3001",
+    NEXT_TELEMETRY_DISABLED: "1",
+  },
+  stdio: "inherit",
+});
+next.on("exit", (code, signal) => {
+  console.error(`Next.js frontend exited (${signal ?? code ?? "unknown"})`);
+  process.exit(code ?? 1);
+});
 for (const signal of ["SIGINT", "SIGTERM"]) {
-  process.on(signal, () => servers.forEach((server) => server.close()));
+  process.on(signal, () => {
+    servers.forEach((server) => server.close());
+    next.kill(signal);
+  });
 }

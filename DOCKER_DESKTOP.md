@@ -1,10 +1,10 @@
 ﻿# Run the project with Docker Desktop (Windows)
 
-This Compose setup runs the public website and the Vite incident backoffice
-(`uis/backoffice`) together in one UI container, plus the FastAPI backend in a
-separate container. The distinct Next.js People & Operations application in
-`uis/application` is not part of this ticket's UI container. Run these commands
-in PowerShell from the repository root.
+This Compose setup runs the public website and the integrated Next.js People &
+Operations backoffice (`uis/application`) together in one UI container, plus
+the FastAPI backend in a separate container. The legacy Vite incident frontend
+is not part of the combined UI image. Run these commands in PowerShell from the
+repository root.
 
 ## 1. Check the branch and preserve current work
 

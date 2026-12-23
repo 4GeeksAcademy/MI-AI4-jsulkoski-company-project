@@ -23,9 +23,9 @@ Codespace restarts. It does not alter existing credentials or environment files.
 |---|---:|---|
 | Talent Pipeline | 3000 | `/` |
 | Legacy incident redirect | 3001 | `/` |
-| People & Operations back office | 3002 | `/` |
-| Supplier Directory | 3002 | `/suppliers` |
-| Integrated Incident Analysis | 3002 | `/incidents` |
+| People & Operations back office | 3001 in combined container; 3002 standalone | `/` (standalone) or `/backoffice/` (production behind Caddy) |
+| Supplier Directory | 3001 in combined container; 3002 standalone | `/suppliers` (standalone) or `/backoffice/suppliers` (production behind Caddy) |
+| Integrated Incident Analysis | 3001 in combined container; 3002 standalone | `/incidents` (standalone) or `/backoffice/incidents` (production behind Caddy) |
 | Nexova API | 8000 | `/docs` |
 | Public website | 8080 | `/` |
 

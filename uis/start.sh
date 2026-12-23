@@ -1,14 +1,14 @@
 #!/bin/sh
 set -u
 
-# The public website and Vite backoffice run in one UI container with host-mounted source.
+# The public website and integrated Next.js backoffice run in one UI container.
 cd /app/website
 npm run container:dev &
 website_pid=$!
 
-cd /app/backoffice
-API_INTERNAL_URL="${API_INTERNAL_URL:-http://backend:8000}" \
-npm run dev -- --host 0.0.0.0 --port 3001 &
+cd /app/application
+SUPPLIER_API_INTERNAL_URL="${API_INTERNAL_URL:-http://backend:8000}" \
+npm run dev &
 backoffice_pid=$!
 
 cleanup() {
