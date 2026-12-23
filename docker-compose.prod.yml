@@ -48,6 +48,35 @@ services:
     cap_drop:
       - ALL
 
+  backoffice:
+    build:
+      context: ./uis/application
+      dockerfile: Dockerfile.prod
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      SUPPLIER_API_INTERNAL_URL: http://backend:8000
+    ports:
+      # Local-only direct link for the integrated Next.js backoffice.
+      - "127.0.0.1:${BACKOFFICE_PORT:-3002}:3002"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+    networks:
+      - production
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
   backend:
     build:
       context: ./services
