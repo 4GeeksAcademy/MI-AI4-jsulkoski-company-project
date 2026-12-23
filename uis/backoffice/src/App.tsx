@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import './App.css'
+import IncidentAnalyzer from './components/IncidentAnalyzer'
 
-function App() {
+function LegacyRedirect() {
   const backofficeUrl = useMemo(() => {
     const destination = new URL(window.location.href)
     if (destination.hostname.includes('github.dev')) {
@@ -31,6 +32,16 @@ function App() {
       </main>
     </div>
   )
+}
+
+function App() {
+  // In the production Docker build Vite sets BASE_URL to /backoffice/.
+  // Render the app here instead of redirecting to the legacy port 3002.
+  if (import.meta.env.BASE_URL === '/backoffice/') {
+    return <IncidentAnalyzer />
+  }
+
+  return <LegacyRedirect />
 }
 
 export default App

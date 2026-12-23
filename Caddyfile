@@ -6,9 +6,8 @@
         reverse_proxy backend:8000
     }
 
-    @backoffice path /backoffice/*
+    @backoffice path /backoffice /backoffice/*
     handle @backoffice {
-        uri strip_prefix /backoffice
         reverse_proxy ui:3001
     }
     redir /backoffice /backoffice/ 308
